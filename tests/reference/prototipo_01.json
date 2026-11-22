@@ -1,0 +1,123 @@
+{
+  "description": "Referência numérica do protótipo 01 (primos em 0..100, sem reposição).",
+  "parameters": {
+    "lower": 0,
+    "upper": 100,
+    "N": 101,
+    "K": 25,
+    "n_draws": 10,
+    "n_simulations": 100000,
+    "seed": 42
+  },
+  "primes": [
+    2,
+    3,
+    5,
+    7,
+    11,
+    13,
+    17,
+    19,
+    23,
+    29,
+    31,
+    37,
+    41,
+    43,
+    47,
+    53,
+    59,
+    61,
+    67,
+    71,
+    73,
+    79,
+    83,
+    89,
+    97
+  ],
+  "environment": {
+    "python": "3.14.4",
+    "numpy": "2.5.5",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+  },
+  "rows": [
+    {
+      "k": 0,
+      "theoretical_probability": 0.04968248163385008,
+      "simulated_probability": 0.04858,
+      "simulated_count": 4858,
+      "absolute_difference": 0.001102481633850079
+    },
+    {
+      "k": 1,
+      "theoretical_probability": 0.185382394156157,
+      "simulated_probability": 0.18521,
+      "simulated_count": 18521,
+      "absolute_difference": 0.00017239415615699638
+    },
+    {
+      "k": 2,
+      "theoretical_probability": 0.2944308613068376,
+      "simulated_probability": 0.29339,
+      "simulated_count": 29339,
+      "absolute_difference": 0.001040861306837615
+    },
+    {
+      "k": 3,
+      "theoretical_probability": 0.2617163211616334,
+      "simulated_probability": 0.26242,
+      "simulated_count": 26242,
+      "absolute_difference": 0.0007036788383665837
+    },
+    {
+      "k": 4,
+      "theoretical_probability": 0.14394397663889838,
+      "simulated_probability": 0.14495,
+      "simulated_count": 14495,
+      "absolute_difference": 0.0010060233611016156
+    },
+    {
+      "k": 5,
+      "theoretical_probability": 0.05108997480704562,
+      "simulated_probability": 0.05162,
+      "simulated_count": 5162,
+      "absolute_difference": 0.0005300251929543781
+    },
+    {
+      "k": 6,
+      "theoretical_probability": 0.011826383057186486,
+      "simulated_probability": 0.01197,
+      "simulated_count": 1197,
+      "absolute_difference": 0.00014361694281351395
+    },
+    {
+      "k": 7,
+      "theoretical_probability": 0.0017589141141803777,
+      "simulated_probability": 0.0017,
+      "simulated_count": 170,
+      "absolute_difference": 5.89141141803778e-05
+    },
+    {
+      "k": 8,
+      "theoretical_probability": 0.00016044149014483175,
+      "simulated_probability": 0.00016,
+      "simulated_count": 16,
+      "absolute_difference": 4.414901448317361e-07
+    },
+    {
+      "k": 9,
+      "theoretical_probability": 8.081497281369302e-06,
+      "simulated_probability": 0.0,
+      "simulated_count": 0,
+      "absolute_difference": 8.081497281369302e-06
+    },
+    {
+      "k": 10,
+      "theoretical_probability": 1.701367848709327e-07,
+      "simulated_probability": 0.0,
+      "simulated_count": 0,
+      "absolute_difference": 1.701367848709327e-07
+    }
+  ]
+}
