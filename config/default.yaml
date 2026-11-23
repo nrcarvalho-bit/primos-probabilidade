@@ -1,0 +1,8 @@
+# Parâmetros do protótipo 01: primos em {0..100}, sem reposição.
+population:
+  lower: 0
+  upper: 100
+experiment:
+  n_draws: 10
+  n_simulations: 100000
+  seed: 42
