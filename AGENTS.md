@@ -28,3 +28,19 @@ nem números. Linguagem cuidadosa ("consistente com", não "provou").
 
 NÃO FAZER: apagar arquivos sem pedir; adicionar dependências sem justificar; afirmar
 que funciona sem ter rodado os testes; executar mais que o passo pedido.
+
+ESCOPO E LIMITES: o agente executa somente o passo pedido. Não altera o notebook 01 nem
+tests/reference/ sem pedido explícito. Não faz git commit, git push nem tag sem aprovação.
+Não instala dependência nova sem justificar. Não apaga arquivos.
+
+PROTEÇÃO DE DADOS: o projeto usa apenas dados matemáticos gerados por código (inteiros e
+primos). Não há dados pessoais, sensíveis ou confidenciais (LGPD não se aplica). Nunca
+colocar segredos, chaves ou tokens no repositório nem em prompts. .env e .vscode/ ficam
+fora do Git. Não ler nem enviar arquivos de fora do projeto.
+
+TRANSPARÊNCIA DE IA: todo uso de IA é registrado em docs/ai_usage.md. Código gerado por IA
+só entra depois de verificado (testes, referência numérica, revisão do diff). A IA é
+ferramenta de desenvolvimento, não componente da solução.
+
+ESPECIFICAÇÃO: docs/specs/project_spec.md é a fonte da verdade. Em caso de conflito, a spec
+vale. Mudança de escopo exige atualizar a spec primeiro.

@@ -20,3 +20,11 @@ pip install -e ".[dev,notebooks]"
 - `tests/`: testes (`pytest`) e referência numérica do protótipo.
 - `config/`: parâmetros dos experimentos.
 - `reports/`: figuras e resultados gerados.
+
+
+## Documentação
+
+- `docs/specs/project_spec.md`: especificação (objetivo, entradas, saídas, contratos, critérios de aceite).
+- `docs/ai_usage.md`: como a IA foi usada e como o código foi verificado.
+- `docs/etica_e_seguranca.md`: privacidade, segurança e honestidade científica.
+- `AGENTS.md`: regras para agentes de IA (escopo e proteção de dados).
