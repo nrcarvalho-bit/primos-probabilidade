@@ -9,7 +9,7 @@ Primos), hipergeométrica -> binomial, modelo de Cramér, lacunas entre primos.
 
 DECISÕES (edite se quiser): nome do repositório primos-probabilidade; pacote
 primos_prob em src/ (src layout, pip install -e .); identificadores em inglês;
-README e docstrings em inglês e português; licença MIT (confirmar comigo).
+README, docs e docstrings em português; licença MIT (confirmada).
 
 ARQUITETURA: dependências em uma direção (cli/scripts/notebooks -> simulation, theory,
 plotting -> primes). Núcleo puro (sem I/O, print, estado global). Aleatoriedade
