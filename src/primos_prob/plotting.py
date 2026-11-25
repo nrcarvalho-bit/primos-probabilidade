@@ -39,8 +39,11 @@ def plot_pmf_comparison(
     """Plota a comparação de probabilidades (Teórica vs Simulada) da contagem de primos.
 
     Pré-condições:
-        k_values, theoretical, simulated: Sequências não vazias, finitas e de mesmo comprimento.
-        expected_value (float): Média esperada E[X].
+        k_values, theoretical, simulated: Sequências não vazias, finitas e de mesmo
+            comprimento.
+        theoretical, simulated: Probabilidades em FRAÇÃO, valores em [0, 1]
+            (o gráfico converte para % internamente; valores em % levantam ValueError).
+        expected_value (float): Média esperada E[X]; deve ser finita.
         n_sims (int): Número de simulações realizadas.
         n_draws (int): Número de sorteios por simulação.
 
@@ -127,7 +130,10 @@ def plot_conditional_dynamics(
     Pré-condições:
         rounds, p_only_primes, p_only_nonprimes: Sequências não vazias, finitas
             e de mesmo comprimento.
-        p_with_replacement (float): Probabilidade constante de referência com reposição.
+        p_only_primes, p_only_nonprimes: Probabilidades em FRAÇÃO, valores em [0, 1]
+            (o gráfico converte para % internamente).
+        p_with_replacement (float): Probabilidade constante com reposição, em fração
+            [0, 1] e finita.
 
     Pós-condições:
         Retorna uma tupla (fig, ax) do Matplotlib com o gráfico gerado.
