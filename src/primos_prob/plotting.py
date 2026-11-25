@@ -62,6 +62,8 @@ def plot_pmf_comparison(
             f"len(theoretical)={len(teo_arr)}, len(simulated)={len(sim_arr)}."
         )
 
+    if not np.isfinite(expected_value):
+        raise ValueError("O parâmetro 'expected_value' deve ser um valor finito.")
     _require_probabilities(teo_arr, "theoretical")
     _require_probabilities(sim_arr, "simulated")
     prob_teo = teo_arr * 100.0
