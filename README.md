@@ -142,8 +142,8 @@ estatisticamente (qui-quadrado contra a hipergeométrica), e a de referência co
 ## Contratos e testes
 
 Cada função pública documenta pré-condições, pós-condições, invariantes e erros. Entradas inválidas
-levantam `TypeError` ou `ValueError` explícitos, sem correção silenciosa. Os inteiros devem ser `int`
-do Python (nem `bool`, nem `numpy.int64`).
+levantam `TypeError` ou `ValueError` explícitos, sem correção silenciosa. Aceitam-se `int` e inteiros do NumPy (por exemplo,
+`numpy.int64`); `bool` e `float` são recusados.
 
     pytest -q          # 287 testes, cerca de 40 s
     ruff check .       # estilo e erros comuns
@@ -153,7 +153,6 @@ do Python (nem `bool`, nem `numpy.int64`).
 - O escopo atual é **finito** (inteiros de `lower` a `upper`). Não há distribuição uniforme sobre
   todos os naturais; a passagem ao infinito exige trabalhar com densidades e limites, o que é a
   próxima fase.
-- Contratos estritos: `numpy.int64` é recusado onde se exige `int`.
 - O notebook 01 está excluído da verificação do `ruff`.
 - Resultados de simulação têm erro de Monte Carlo; os testes estatísticos usam limiares de tolerância,
   e não provas.

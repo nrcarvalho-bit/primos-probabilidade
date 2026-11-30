@@ -70,7 +70,7 @@
 | Cline | Em um passo, a alteração foi validada apenas em um processo isolado | Revisão do resultado | `pytest`, `ruff` e reexecução do notebook feitos no ambiente real |
 | Código gerado | `plot_pmf_comparison` não validava `expected_value` | Teste escrito pelo assistente falhou | Validação acrescentada |
 | Assistente | Teste importava `hypergeom_variance` de `theory` (está em `stats`) | Falha ao rodar os testes | Import corrigido |
-| Assistente | Célula do notebook passava `numpy.int64` a uma função com contrato estrito | `TypeError` ao executar o notebook | `int(r)` na célula (a limitação ficou documentada) |
+| Assistente | Célula do notebook passava `numpy.int64` a uma função com contrato estrito | `TypeError` ao executar o notebook | `int(r)` na célula; depois, o contrato passou a aceitar inteiros do NumPy |
 | Assistente | Teste esperava 12 primos em 10..60 (são 13) | Falha ao rodar os testes | Valor corrigido |
 | Fluxo | Scripts alteravam o `.ipynb` com a aba aberta (versão antiga na memória), duas vezes | Seções novas não apareciam | Fechar ou reverter a aba antes, depois "Restart" e "Run All" |
 | Fluxo | `NameError` por kernel desatualizado | Execução do notebook | "Restart" e "Run All" |
@@ -82,8 +82,9 @@
 - **Laço de referência:** vetorizar muda a sequência do gerador aleatório. O laço do protótipo continua
   sendo a referência (testes exigem as mesmas contagens); as versões rápidas são validadas por
   qui-quadrado contra a hipergeométrica, e não por igualdade.
-- **Contratos estritos:** erros explícitos (`TypeError`, `ValueError`), sem correção silenciosa. Efeito
-  colateral conhecido: `numpy.int64` é recusado.
+- **Contratos estritos:** erros explícitos (`TypeError`, `ValueError`), sem correção silenciosa. Inteiros
+  do NumPy (`numpy.int64`) eram recusados no início; o contrato passou a aceitá-los
+  (convertidos para `int`), mantendo a recusa de `bool` e `float`.
 - **Honestidade científica:** toda afirmação é classificada como TEOREMA, CONJECTURA, heurística ou
   OBSERVAÇÃO EMPÍRICA; nenhum dado ou equação foi inventado.
 
