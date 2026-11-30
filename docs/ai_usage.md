@@ -44,3 +44,67 @@
   média e variância).
 - Revisão humana de cada mudança antes do commit.
 - Nenhuma afirmação teórica entra sem rótulo e fonte (ver a especificação do projeto).
+
+## Registro de verificação e erros (passos 4 a 7)
+
+> Rascunho para revisão do autor: reescreva com suas palavras e confirme cada item.
+
+### Como o trabalho foi dividido
+
+- **Claude (assistente):** escreveu código, testes e scripts, e os executou em ambiente isolado antes de
+  entregar. Explicou cada passo.
+- **Nicolas (autor):** colou e executou os comandos no próprio terminal (WSL e VS Code), conferiu as
+  saídas, fez **todos** os commits e tomou as decisões de escopo: trilha de pesquisa, sequência de
+  gráficos, documentação em português, Python, notebook commitado com saídas.
+- **Cline (Gemini, plano gratuito):** usado apenas em edições que dependem de ler o repositório. O plano
+  era revisado antes de executar ("Act").
+- Nenhum agente fez commit, push ou tag.
+
+### Erros encontrados e correções
+
+| Origem | O que aconteceu | Como foi detectado | Correção |
+|---|---|---|---|
+| Cline | O plano usava `from primos_prob import (...)`, o que daria `ImportError` | Revisão do plano antes do "Act" | Imports dos submódulos (`from primos_prob.theory import ...`) |
+| Cline | Heurística em `plotting.py` (multiplicar por 100 se o máximo fosse <= 1) | Revisão do código | Contrato estrito: entradas em fração [0, 1], com validação |
+| Cline | Erros de estilo (UP035, E501) | `ruff check` | Correção por `sed` |
+| Cline | Em um passo, a alteração foi validada apenas em um processo isolado | Revisão do resultado | `pytest`, `ruff` e reexecução do notebook feitos no ambiente real |
+| Código gerado | `plot_pmf_comparison` não validava `expected_value` | Teste escrito pelo assistente falhou | Validação acrescentada |
+| Assistente | Teste importava `hypergeom_variance` de `theory` (está em `stats`) | Falha ao rodar os testes | Import corrigido |
+| Assistente | Célula do notebook passava `numpy.int64` a uma função com contrato estrito | `TypeError` ao executar o notebook | `int(r)` na célula (a limitação ficou documentada) |
+| Assistente | Teste esperava 12 primos em 10..60 (são 13) | Falha ao rodar os testes | Valor corrigido |
+| Fluxo | Scripts alteravam o `.ipynb` com a aba aberta (versão antiga na memória), duas vezes | Seções novas não apareciam | Fechar ou reverter a aba antes, depois "Restart" e "Run All" |
+| Fluxo | `NameError` por kernel desatualizado | Execução do notebook | "Restart" e "Run All" |
+| Fluxo | Comandos de shell colados dentro de um arquivo `.py`; colagem de 335 linhas truncada | `SyntaxError`; arquivo incompleto | Arquivos divididos em partes de até cerca de 240 linhas |
+| Revisão do autor | Primeiro gráfico de trajetórias era matematicamente correto, mas ilegível (formava uma "rede") | O autor apontou a aparência | Redesenho: faixas de variação, lei exata de $p_r$ e cinco verificações de coerência |
+
+### Decisões de projeto
+
+- **Laço de referência:** vetorizar muda a sequência do gerador aleatório. O laço do protótipo continua
+  sendo a referência (testes exigem as mesmas contagens); as versões rápidas são validadas por
+  qui-quadrado contra a hipergeométrica, e não por igualdade.
+- **Contratos estritos:** erros explícitos (`TypeError`, `ValueError`), sem correção silenciosa. Efeito
+  colateral conhecido: `numpy.int64` é recusado.
+- **Honestidade científica:** toda afirmação é classificada como TEOREMA, CONJECTURA, heurística ou
+  OBSERVAÇÃO EMPÍRICA; nenhum dado ou equação foi inventado.
+
+### O que foi verificado (evidências)
+
+- **Fidelidade ao protótipo:** teste de regressão com 100 000 simulações reproduz as contagens do
+  notebook original exatamente.
+- **Teoria contra simulação:** qui-quadrado 4,689 (8 graus de liberdade, p = 0,7902); média 2,4752
+  (teórica) contra 2,4822 (simulada).
+- **Poder do teste:** um modelo errado (binomial) é rejeitado com p < 1e-6.
+- **Permutabilidade:** $E[p_r] = K/N$ confere com a lei exata (tolerância 1e-12) e com 20 000 trajetórias
+  (maior |z| = 0,96; razão de variâncias 0,997; qui-quadrado p = 0,8465).
+- **Contratos:** 287 testes automatizados, com casos inválidos parametrizados.
+- **Reprodutibilidade:** a tabela CSV tem o mesmo SHA-256 em dois ambientes diferentes (Python 3.13 e
+  3.14.4, NumPy 2.5.3 e 2.5.5); o `manifest.yaml` registra commit, `dirty` e hashes.
+- **Desempenho (WSL2, 100 000 simulações):** laço 6,9 s; vetorizada 0,24 s; direta 0,010 s.
+
+### Limites desta verificação
+
+- Os critérios estatísticos usam limiares de tolerância; simulação não prova a teoria.
+- Só Python 3.14.4 foi testado (o `pyproject.toml` declara 3.10 ou superior).
+- A calibração dos p-valores das simulações rápidas sobre 300 sementes foi feita pelo assistente em
+  ambiente isolado e **não** está no repositório como teste.
+- O autor deve conferir este registro contra o histórico de commits antes da entrega.
