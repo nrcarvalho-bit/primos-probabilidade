@@ -40,7 +40,8 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra"
+addopts = "-ra --strict-markers"
+markers = ["slow: testes de vários segundos (100 000 simulações ou geração de figuras)"]
 
 [tool.ruff]
 line-length = 100
