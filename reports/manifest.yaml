@@ -1,0 +1,52 @@
+manifest_version: 1
+generated_at_utc: '2026-11-27T01:58:33+00:00'
+project:
+  name: primos-probabilidade
+  version: 0.1.0.dev0
+git:
+  commit: 06b1eabe24a74791fc52c624b8f0040b17b24dcc
+  dirty: false
+environment:
+  python: 3.14.4
+  platform: Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43
+  libraries:
+    numpy: 2.5.5
+    scipy: 1.18.1
+    matplotlib: 3.11.2
+    PyYAML: 6.0.4
+config:
+  file: config/default.yaml
+  sha256: fd002bc54e3a08780f126cf34632772e2d104e4a72d869b7c7fad632998b4219
+  values:
+    lower: 0
+    upper: 100
+    n_draws: 10
+    n_simulations: 100000
+    seed: 42
+results:
+  n_total: 101
+  n_primes: 25
+  mean_theoretical: 2.4752475247524752
+  mean_simulated: 2.48215
+  chi_square:
+    statistic: 4.689168040157917
+    dof: 8
+    p_value: 0.7902226807609269
+  trajectories:
+    n_paths: 20000
+    n_rounds: 25
+    mean_last_round: 0.24763961038961038
+    expected_k_over_n: 0.24752475247524752
+outputs:
+- path: reports/resultados_prototipo.csv
+  sha256: d2460b6c3c2e26b6aa2c9914b0323e1672a5d3733b73d3296573fce6d28bf304
+  bytes: 715
+- path: reports/figures/pmf_comparison.png
+  sha256: 11b8f339742ead4b73be8517d3db01a1eaece5f25a104d90b33e82e6630d0aa3
+  bytes: 55656
+- path: reports/figures/conditional_dynamics.png
+  sha256: 9763236ee16db4d2b96dfdcd61b531d7a12cab7a6ef425e04c58c70cf725f06c
+  bytes: 94158
+- path: reports/figures/path_summary.png
+  sha256: 115574fb2bafeb4ecc397c53f5dd69ff0ed238318d1c99244cc6813189851846
+  bytes: 150998
