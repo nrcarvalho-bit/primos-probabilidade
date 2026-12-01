@@ -1,0 +1,4 @@
+# Parâmetros da contagem de primos (pi(x), P_N = pi(N)/N, x/ln x e Li(x)).
+counting:
+  n_max: 10000000
+  n_points: 400
