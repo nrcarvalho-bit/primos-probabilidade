@@ -153,7 +153,6 @@ levantam `TypeError` ou `ValueError` explícitos, sem correção silenciosa. Ace
 - O escopo atual é **finito** (inteiros de `lower` a `upper`). Não há distribuição uniforme sobre
   todos os naturais; a passagem ao infinito exige trabalhar com densidades e limites, o que é a
   próxima fase.
-- O notebook 01 está excluído da verificação do `ruff`.
 - Resultados de simulação têm erro de Monte Carlo; os testes estatísticos usam limiares de tolerância,
   e não provas.
 
