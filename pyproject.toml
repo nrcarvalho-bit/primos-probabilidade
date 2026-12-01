@@ -47,7 +47,6 @@ markers = ["slow: testes de vários segundos (100 000 simulações ou geração 
 line-length = 100
 target-version = "py310"
 src = ["src", "scripts", "tests"]
-extend-exclude = ["notebooks/01_primes_probability.ipynb"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
