@@ -1,0 +1,38 @@
+manifest_version: 1
+generated_at_utc: '2026-12-01T23:24:49+00:00'
+project:
+  name: primos-probabilidade
+  version: 0.1.0.dev0
+git:
+  commit: 96a5985ecc718082d81165677639104cfb1159ac
+  dirty: false
+environment:
+  python: 3.14.4
+  platform: Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43
+  libraries:
+    numpy: 2.5.5
+    scipy: 1.18.1
+    matplotlib: 3.11.2
+    PyYAML: 6.0.4
+config:
+  file: config/counting.yaml
+  sha256: 20751b199dceabce5449a033ac31da98e47a223d3467623a55d125a9ea8300b6
+  values:
+    n_max: 10000000
+    n_points: 400
+results:
+  n_max: 10000000
+  pi_at_n_max: 664579
+  density_at_n_max: 0.0664579
+  inverse_log_at_n_max: 0.06204206884332169
+  rel_err_x_over_log_at_n_max: -0.06644554156358103
+  rel_err_li_at_n_max: 0.000509134180870693
+  li_always_above_pi_from_2657: true
+  within_schoenfeld_bound_from_2657: true
+outputs:
+- path: reports/tabela_contagem_primos.csv
+  sha256: d79f49fc3f4a7e01cc87079e6aaa438e23b381ff763652ed8df5488916cc971c
+  bytes: 39531
+- path: reports/figures/contagem_primos.png
+  sha256: 5f1835fa5e6335e35b29c20f27e2bd01cd126cd87f75c32aaa02fd9f2d03aa65
+  bytes: 300056
