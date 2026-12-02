@@ -109,3 +109,42 @@
 - A calibração dos p-valores das simulações rápidas sobre 300 sementes foi feita pelo assistente em
   ambiente isolado e **não** está no repositório como teste.
 - O autor deve conferir este registro contra o histórico de commits antes da entrega.
+
+## Registro de verificação e erros (passos 8 a 10)
+
+### O que foi verificado
+
+- **Contagem de primos.** π(10^k) para k = 1 a 7 foi comparado com os valores clássicos
+  (4, 25, 168, 1 229, 9 592, 78 498, 664 579). Li(x) foi comparada com a integração numérica
+  de `scipy.integrate.quad`. As propriedades "Li(x) > π(x)" e "|Li − π| < √x ln x / (8π)" foram
+  testadas em 2 657 ≤ x ≤ 10^7 e rotuladas como **observação empírica**; a cota só vale sob a
+  hipótese de Riemann.
+- **Lacunas e resíduos.** As 22 lacunas recordes até 10^7, os pares de primos gêmeos até 10^k, a
+  contagem mod 4 em 10^6 e a primeira inversão de Chebyshev (26 861) foram reproduzidos por
+  cálculo e conferidos com listas clássicas. **Esses valores de referência foram escritos pela
+  IA de memória e só então confirmados pelo cálculo; não foram conferidos de forma independente
+  em uma tabela publicada (por exemplo, OEIS).** Essa conferência fica a cargo do autor.
+- Cada módulo novo foi escrito e testado pela IA antes de entregar os comandos; o autor rodou
+  `pytest` e `ruff` e a saída bateu com a esperada (476 testes ao final).
+
+### Erros encontrados e como foram tratados
+
+- A IA escreveu "erro relativo de cerca de 11 % em 10^7" para x/ln x; o cálculo deu 6,6 %
+  (e π/(x/ln x) = 1,07). O texto foi corrigido antes de ir ao repositório.
+- Dois testes iniciais eram estritos demais (Li com erro 10 vezes menor em 10^3 e densidade a 10 %
+  de 1/ln x em 10^4). Foram **ajustados ao que os dados mostram** (2 vezes e 15 %), declarando o
+  motivo, e não relaxados em silêncio.
+- A figura exigia x ≥ 2 657 (cota de Schoenfeld), mas a configuração aceitava n_max menor; o
+  contrato da configuração foi corrigido e testado.
+- Hipótese descartada: comparar lacunas normalizadas com a exponencial por distância de
+  Kolmogorov-Smirnov (0,13). Como as lacunas são inteiros pares e dependentes, a distância
+  engana; ficou o desvio-padrão (0,83 contra 1) como observação.
+- Erros de processo: a IA enviou o bloco da parte 1 com a contagem de linhas errada (217 em vez
+  de 218) e mencionou "comandos da mensagem anterior" que ainda não tinha enviado; blocos foram
+  colados incompletos e o `pytest` acusou os módulos ausentes (corrigido ao colar o resto); um
+  `git commit -am` incluiu um arquivo a mais do que o título dizia (commit ac9c784).
+
+### Limites
+
+- Nenhum resultado vale além de 10^7. Nada aqui demonstra as conjecturas citadas.
+- Os p-valores do protótipo usam uma única semente (42).
