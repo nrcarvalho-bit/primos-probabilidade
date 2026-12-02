@@ -5,8 +5,9 @@ a dinâmica da probabilidade condicional em sorteios sem reposição. O código 
 com contratos explícitos (pré-condições, pós-condições e invariantes), e cada execução gera um
 manifesto que permite reproduzir e auditar os resultados.
 
-> **Status (v0.1.0):** base finita concluída. A expansão para a probabilidade de um primo em um
-> conjunto infinito está **planejada** e ainda não foi implementada (ver [Roteiro](#roteiro)).
+> **Status (v0.1.0):** base finita concluída e expansão para o conjunto infinito implementada
+> até $10^7$ (contagem $\pi(x)$, proporção $P_N$, lacunas e resíduos). As espirais de Ulam e
+> Sacks estão **planejadas** (ver [Roteiro](#roteiro)).
 
 ## O problema
 
@@ -129,7 +130,7 @@ Usar o pacote em Python:
 | `src/primos_prob/path_analysis.py` | resumo das trajetórias e lei exata de $p_r$ |
 | `src/primos_prob/plotting.py`, `plotting_paths.py` | gráficos (recebem resultados prontos) |
 | `src/primos_prob/experiment.py`, `manifest.py` | configuração, execução e manifesto |
-| `scripts/` | `run_prototype.py` (execução) e `make_reference.py` (gera a referência) |
+| `scripts/` | `run_prototype.py`, `run_counting.py`, `run_structure.py` (execução) e `make_reference.py` (gera a referência) |
 | `tests/` | testes automatizados e referência numérica |
 | `notebooks/` | estudo interativo |
 | `docs/` | especificação, uso de IA e ética/segurança |
@@ -139,32 +140,52 @@ cerca de 6,9 s; a versão vetorizada, 0,24 s; a amostragem direta, 0,010 s. As v
 consomem o gerador de outra forma e, por isso, **não** reproduzem as mesmas contagens; são validadas
 estatisticamente (qui-quadrado contra a hipergeométrica), e a de referência continua sendo o laço.
 
+## Contagem e estrutura dos primos (conjunto infinito)
+
+Não existe probabilidade uniforme sobre os naturais. A pergunta passa a ser: qual é o limite da
+proporção $P_N = \pi(N)/N$ de primos em $\{1, \dots, N\}$? Pelo teorema dos números primos,
+$P_N \sim 1/\ln N \to 0$ (**TEOREMA**), e a proporção ainda é de 6,6 % em $N = 10^7$.
+
+    python scripts/run_counting.py    # pi(x), P_N, x/ln x, Li(x): figura contagem_primos.png
+    python scripts/run_structure.py   # lacunas, resíduos, Chebyshev: figura estrutura_primos.png
+
+Cada execução grava figura, tabela CSV e manifesto em `reports/`. As tabelas, a análise de cada
+gráfico e a classificação de cada afirmação (TEOREMA, CONJECTURA, heurística, OBSERVAÇÃO EMPÍRICA)
+estão em [`docs/analise_graficos.md`](docs/analise_graficos.md).
+
 ## Contratos e testes
 
 Cada função pública documenta pré-condições, pós-condições, invariantes e erros. Entradas inválidas
 levantam `TypeError` ou `ValueError` explícitos, sem correção silenciosa. Aceitam-se `int` e inteiros do NumPy (por exemplo,
 `numpy.int64`); `bool` e `float` são recusados.
 
-    pytest -q          # 287 testes, cerca de 40 s
+    pytest -q          # 476 testes, cerca de 45 s
     ruff check .       # estilo e erros comuns
 
 ## Limitações
 
-- O escopo atual é **finito** (inteiros de `lower` a `upper`). Não há distribuição uniforme sobre
-  todos os naturais; a passagem ao infinito exige trabalhar com densidades e limites, o que é a
-  próxima fase.
+- O sorteio simulado é **finito** (inteiros de `lower` a `upper`). Não há distribuição uniforme
+  sobre todos os naturais; para o conjunto infinito o projeto estuda densidades e limites
+  ($P_N$, $\pi(x)$, lacunas, resíduos), e só **até $10^7$**: isso não demonstra comportamento
+  assintótico.
+- As conjecturas citadas (hipótese de Riemann, Cramér, Hardy–Littlewood) aparecem como
+  referência e nunca como fato; dados finitos não as demonstram.
 - Resultados de simulação têm erro de Monte Carlo; os testes estatísticos usam limiares de tolerância,
   e não provas.
 
 ## Roteiro
 
-Planejado, **ainda não implementado** (e cada afirmação será classificada como acima):
+**Implementado e testado** (cada afirmação classificada em
+[`docs/analise_graficos.md`](docs/analise_graficos.md)):
 
-1. $\pi(x)$ contra $x/\ln x$ e $\mathrm{Li}(x)$ (teorema dos números primos).
-2. Lacunas entre primos consecutivos (média da ordem de $\ln x$; modelo de Cramér como heurística).
-3. Resíduos módulo $m$ (teorema de Dirichlet; viés de Chebyshev como observação empírica).
+1. $\pi(x)$ contra $x/\ln x$ e $\mathrm{Li}(x)$, e a proporção $P_N = \pi(N)/N$.
+2. Lacunas entre primos consecutivos, primos gêmeos e lacunas recordes.
+3. Resíduos módulo $m$ (teorema de Dirichlet) e viés de Chebyshev.
+
+**Planejado, ainda não implementado:**
+
 4. Espirais de Ulam e Sacks (observação empírica; conjectura de Bateman–Horn).
-5. Linha de comando, integração contínua e publicação.
+5. Linha de comando (`python -m primos_prob`), integração contínua e publicação.
 
 ## Uso de IA, ética e segurança
 
