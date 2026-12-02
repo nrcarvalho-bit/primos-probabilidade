@@ -1,0 +1,46 @@
+manifest_version: 1
+generated_at_utc: '2026-12-02T23:03:25+00:00'
+project:
+  name: primos-probabilidade
+  version: 0.1.0.dev0
+git:
+  commit: 3f76e05a73db1f4defb1f964caf9fd04fc01e508
+  dirty: false
+environment:
+  python: 3.14.4
+  platform: Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43
+  libraries:
+    numpy: 2.5.5
+    scipy: 1.18.1
+    matplotlib: 3.11.2
+    PyYAML: 6.0.4
+config:
+  file: config/structure.yaml
+  sha256: 71864df9254294a178b4f3d21381e305cb5c42e3ba8a853e36fa4753f94b662f
+  values:
+    n_max: 10000000
+    n_walk_points: 400
+results:
+  largest_prime: 9999991
+  n_primes: 664579
+  mean_gap: 15.047126146216096
+  max_gap: 154
+  n_record_gaps: 22
+  last_record_gap: 154
+  last_record_start: 4652353
+  max_cramer_ratio_from_1000: 0.7025656074174531
+  mean_normalized_gap: 1.0004960920017216
+  std_normalized_gap: 0.8288981587239457
+  twin_prime_pairs: 58980
+  twin_prime_estimate: 58753.81649793415
+  twin_prime_relative_error: -0.0038349186515063967
+  max_abs_residue_deviation: 0.0010141774178501245
+  first_chebyshev_reversal: 26861
+  chebyshev_difference_at_n_max: 218
+outputs:
+- path: reports/tabela_residuos.csv
+  sha256: 349487abe8125c89ffc4e44e2d2fce017c450949a5c39128ff09563cfb16ca53
+  bytes: 288
+- path: reports/figures/estrutura_primos.png
+  sha256: 84c31d0f05ec15acba2c3194e6b8a82aeacdc282a345b1fd3bf60e587cd09b6d
+  bytes: 219353
