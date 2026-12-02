@@ -1,0 +1,4 @@
+# Parâmetros da estrutura dos primos (lacunas, resíduos e viés de Chebyshev).
+structure:
+  n_max: 10000000
+  n_walk_points: 400
