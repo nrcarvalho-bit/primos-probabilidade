@@ -29,7 +29,7 @@ computados, usando código limpo, testado e reproduzível.
 | M2 | Função π(x), densidade π(N)/N e comparação com N/ln N e Li(x) |
 | M3 | Lacunas entre primos e comparação com o modelo de Cramér |
 | M4 | Resíduos modulares e equidistribuição entre classes (Dirichlet) |
-| M5 | Espirais de Ulam e de Sacks, com densidade de primos por diagonal |
+| M5 | Espirais de Ulam e de Sacks, com densidade de primos por diagonal (planejada; não implementada na v0.1.0) |
 | M6 | Entrega: testes, manifesto, README, documentos de IA e de ética, relatório |
 
 ## 3. Formulação matemática
@@ -66,7 +66,8 @@ Nomes e anos acima devem ser conferidos nas fontes antes de entrarem no relatór
 
 ## 4. Entradas
 
-Parâmetros lidos de `config/default.yaml` e, no futuro, sobrescritos pela linha de comando:
+Parâmetros do protótipo, lidos de `config/default.yaml` (outro arquivo pode ser indicado com
+`--config` em `python -m primos_prob`):
 
 | Parâmetro | Tipo | Domínio | Padrão |
 |---|---|---|---|
@@ -76,8 +77,9 @@ Parâmetros lidos de `config/default.yaml` e, no futuro, sobrescritos pela linha
 | `experiment.n_simulations` | inteiro | maior ou igual a 1 | 100000 |
 | `experiment.seed` | inteiro | qualquer inteiro | 42 |
 
-Parâmetros previstos para as próximas metas: limite superior N dos primos gerados, módulo m
-dos resíduos e tamanho h de intervalo.
+Contagem (`config/counting.yaml`): `n_max` e `n_points`. Estrutura (`config/structure.yaml`):
+`n_max` e `n_walk_points`. Os módulos dos resíduos (3, 4, 8 e 10) estão fixos no código. O tamanho h
+de intervalo (aderência à Poisson) não foi implementado.
 
 ## 5. Processamento
 
@@ -105,8 +107,9 @@ dos resíduos e tamanho h de intervalo.
 O projeto aplica "programação por contrato": cada componente declara pré-condições,
 pós-condições e invariantes, que são validados no código (exceções claras) e cobertos por
 testes. Contratos de componentes de interface (props, eventos, *slots*) não se aplicam,
-porque o projeto não tem interface gráfica; a API pública é o conjunto de funções abaixo e,
-mais tarde, os argumentos da linha de comando.
+porque o projeto não tem interface gráfica; a API pública é o conjunto de funções abaixo e
+os argumentos da linha de comando (`python -m primos_prob`). Os módulos de contagem, estrutura e
+CLI seguem os mesmos contratos, descritos nas *docstrings* de cada função.
 
 **`primes.is_prime(n)`**
 - Pré-condição: `n` é `int` (não `bool`).
@@ -157,7 +160,7 @@ mais tarde, os argumentos da linha de comando.
 |---|---|
 | A1 | `pytest` passa e `ruff check` não aponta avisos |
 | A2 | A refatoração reproduz `tests/reference/prototipo_01.json` (contagens idênticas) |
-| A3 | π(10^k) confere para k = 2..8: 25; 168; 1229; 9592; 78498; 664579; 5761455 |
+| A3 | π(10^k) confere nos testes para k = 2..7: 25; 168; 1229; 9592; 78498; 664579. Para k = 8 (5761455) o crivo do projeto dá o mesmo valor, conferido em execução avulsa, fora dos testes |
 | A4 | Hipergeométrica: soma = 1, média e variância conferidas; Monte Carlo dentro de tolerância estatística justificada no teste |
 | A5 | P_N contra 1/ln N e Li(x): erro relativo reportado em tabela (o critério é reportar, não ajustar) |
 | A6 | Cada figura tem eixos rotulados, legenda, caption e tabela correspondente |
