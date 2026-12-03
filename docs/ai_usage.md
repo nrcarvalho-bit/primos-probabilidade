@@ -160,5 +160,6 @@
 - **Limite do ambiente da IA.** O teste que roda `python -m primos_prob` em subprocesso falhou no
   ambiente da IA porque o pacote não estava instalado; ele passa no ambiente do autor, onde o
   pacote está instalado em modo editável.
-- **Ainda não verificado.** O fluxo de CI nunca rodou no GitHub até este registro. O resultado
-  da primeira execução deve ser conferido pelo autor e anotado aqui.
+- **Verificado no GitHub (03/12/2026).** A primeira execução do CI (commit 32f5cb3) passou nos dois
+  jobs (Python 3.13 e 3.14), em 1 min 27 s. Houve dois avisos de depreciação do Node 20 nas
+  ações `checkout@v4` e `setup-python@v5`; não são falhas.
