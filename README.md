@@ -89,6 +89,7 @@ Para usar as versões fixadas no desenvolvimento: `pip install -r requirements.t
 Gerar figuras, tabela e manifesto a partir de `config/default.yaml`:
 
     python scripts/run_prototype.py
+    python -m primos_prob             # equivalente; também: counting, structure, all
 
 Saídas em `reports/`: `figures/*.png`, `resultados_prototipo.csv` e `manifest.yaml`. Para outra
 configuração: `python scripts/run_prototype.py --config meu.yaml --out minha_pasta`.
@@ -130,10 +131,15 @@ Usar o pacote em Python:
 | `src/primos_prob/path_analysis.py` | resumo das trajetórias e lei exata de $p_r$ |
 | `src/primos_prob/plotting.py`, `plotting_paths.py` | gráficos (recebem resultados prontos) |
 | `src/primos_prob/experiment.py`, `manifest.py` | configuração, execução e manifesto |
+| `src/primos_prob/prime_counting.py`, `plotting_counting.py`, `counting_experiment.py` | π(x), Li(x), P_N e a figura/tabela de contagem |
+| `src/primos_prob/prime_structure.py`, `plotting_structure.py`, `structure_experiment.py` | lacunas, gêmeos, resíduos, viés de Chebyshev |
+| `src/primos_prob/cli.py`, `__main__.py` | linha de comando (`python -m primos_prob`) |
+| `src/primos_prob/_validation.py` | validação de entradas (contratos) |
 | `scripts/` | `run_prototype.py`, `run_counting.py`, `run_structure.py` (execução) e `make_reference.py` (gera a referência) |
 | `tests/` | testes automatizados e referência numérica |
 | `notebooks/` | estudo interativo |
-| `docs/` | especificação, uso de IA e ética/segurança |
+| `docs/` | especificação, uso de IA, ética/segurança e análise dos gráficos |
+| `.github/workflows/` | integração contínua (ruff e pytest) |
 
 Medido no ambiente de desenvolvimento (WSL2), para $100\,000$ simulações: o laço de referência leva
 cerca de 6,9 s; a versão vetorizada, 0,24 s; a amostragem direta, 0,010 s. As versões rápidas
@@ -159,7 +165,7 @@ Cada função pública documenta pré-condições, pós-condições, invariantes
 levantam `TypeError` ou `ValueError` explícitos, sem correção silenciosa. Aceitam-se `int` e inteiros do NumPy (por exemplo,
 `numpy.int64`); `bool` e `float` são recusados.
 
-    pytest -q          # 476 testes, cerca de 45 s
+    pytest -q          # 482 testes, cerca de 50 s
     ruff check .       # estilo e erros comuns
 
 ## Limitações
@@ -181,11 +187,11 @@ levantam `TypeError` ou `ValueError` explícitos, sem correção silenciosa. Ace
 1. $\pi(x)$ contra $x/\ln x$ e $\mathrm{Li}(x)$, e a proporção $P_N = \pi(N)/N$.
 2. Lacunas entre primos consecutivos, primos gêmeos e lacunas recordes.
 3. Resíduos módulo $m$ (teorema de Dirichlet) e viés de Chebyshev.
+4. Linha de comando (`python -m primos_prob`) e integração contínua (GitHub Actions: ruff e pytest).
 
 **Planejado, ainda não implementado:**
 
-4. Espirais de Ulam e Sacks (observação empírica; conjectura de Bateman–Horn).
-5. Linha de comando (`python -m primos_prob`), integração contínua e publicação.
+5. Espirais de Ulam e Sacks (observação empírica; conjectura de Bateman–Horn).
 
 ## Uso de IA, ética e segurança
 
