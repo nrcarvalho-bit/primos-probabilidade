@@ -148,3 +148,17 @@
 
 - Nenhum resultado vale além de 10^7. Nada aqui demonstra as conjecturas citadas.
 - Os p-valores do protótipo usam uma única semente (42).
+
+## Registro de verificação e erros (passo 11: CLI e integração contínua)
+
+- **O que foi feito.** `python -m primos_prob` (subcomandos `prototype`, `counting`, `structure` e `all`)
+  e o fluxo `.github/workflows/ci.yml` (ruff e pytest). A IA escreveu e testou o CLI antes de entregar
+  os comandos; o autor rodou `ruff` e `pytest` e obteve 482 testes passando.
+- **Erro de planejamento da IA.** A primeira versão do CI usava Python 3.11 e 3.13, mas o
+  `requirements.txt` fixa versões instaladas em Python 3.14 e não há como saber, sem rodar, se
+  elas instalam no 3.11. A matriz foi trocada para 3.13 e 3.14 antes do primeiro push.
+- **Limite do ambiente da IA.** O teste que roda `python -m primos_prob` em subprocesso falhou no
+  ambiente da IA porque o pacote não estava instalado; ele passa no ambiente do autor, onde o
+  pacote está instalado em modo editável.
+- **Ainda não verificado.** O fluxo de CI nunca rodou no GitHub até este registro. O resultado
+  da primeira execução deve ser conferido pelo autor e anotado aqui.
