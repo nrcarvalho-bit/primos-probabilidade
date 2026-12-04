@@ -118,6 +118,9 @@ de baixo supõe que **todas** as retiradas anteriores foram primos; a de cima, q
 
 ### 2.5 `estrutura_primos.png`
 
+[Figura de estrutura revisada (PNG)](figuras/estrutura_primos.png) ·
+[Versão em PDF](figuras/estrutura_primos.pdf)
+
 | grandeza (primos até 10⁷) | valor |
 |---|---|
 | número de primos | 664 579 |

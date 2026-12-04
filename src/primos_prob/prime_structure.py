@@ -248,8 +248,9 @@ def structure_data(
     Pré-condições: ``primes`` válido, com último primo >= 2657 e ao menos um primo >= 1000 com
         sucessor; ``moduli`` não vazio, inteiros >= 2; ``n_walk_points`` >= 2; ``n_max``
         (se dado) >= último primo e é o limite superior usado no passeio (padrão: último primo).
-    Pós-condições: campos coerentes entre si; ``walk_x`` são ``n_walk_points`` pontos
-        log-espaçados (únicos) em [10, n_max] e ``walk_d`` o valor de D(x) neles.
+    Pós-condições: ``walk_x`` reúne até ``n_walk_points`` pontos distintos em escala logarítmica
+        em [10, n_max], mais a primeira inversão de Chebyshev quando ocorrer.
+        ``walk_d`` contém os valores de D(x) correspondentes.
     Invariantes: ``primes`` não é alterado. Erros: ValueError, TypeError.
     """
     arr = _require_primes(primes)
@@ -267,6 +268,9 @@ def structure_data(
     gap, start = record_gaps(arr)
     odd, diff = chebyshev_walk(arr)
     xs = log_spaced_points(limit, n_walk_points)
+    negative = diff < 0
+    if negative.any():
+        xs = np.union1d(xs, odd[np.argmax(negative)])
     index = np.searchsorted(odd, xs, side="right") - 1
     walk = np.where(index >= 0, diff[np.clip(index, 0, None)], 0)
     return StructureData(

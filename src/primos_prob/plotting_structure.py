@@ -81,6 +81,21 @@ def plot_prime_structure(data: StructureData) -> tuple[Figure, tuple[Axes, Axes,
 
     ax_d.semilogx(data.walk_x, data.walk_d, color=BLACK, lw=1.6)
     ax_d.axhline(0, color=ORANGE, ls="--", lw=1.5, label="empate entre as classes 1 e 3 (mod 4)")
+    negative = data.walk_d < 0
+    if negative.any():
+        index = np.argmax(negative)
+        x, difference = data.walk_x[index], data.walk_d[index]
+        ax_d.plot(x, difference, marker="o", color=BLUE, zorder=4)
+        formatted_x = f"{x:,}".replace(",", ".")
+        ax_d.annotate(
+            f"primeira inversão: D({formatted_x}) = {difference}",
+            xy=(x, difference),
+            xytext=(0.04, 0.24),
+            textcoords="axes fraction",
+            color=BLUE,
+            fontsize=9,
+            arrowprops={"arrowstyle": "->", "color": BLUE},
+        )
     ax_d.set(title="(d) Viés de Chebyshev", xlabel="x", ylabel="π(x; 4, 3) − π(x; 4, 1)")
     ax_d.legend()
 
