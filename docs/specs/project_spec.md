@@ -1,7 +1,7 @@
 # Especificação do projeto
 
 Projeto: `primos-probabilidade` (pacote `primos_prob`)
-Versão desta especificação: 0.1 (rascunho de 22/11/2026)
+Versão desta especificação: 0.2 (revisada em 03/12/2026)
 Trilha: Pesquisa (script e pipeline científico organizado)
 
 > Esta especificação é a fonte da verdade do projeto (desenvolvimento orientado por
@@ -9,7 +9,11 @@ Trilha: Pesquisa (script e pipeline científico organizado)
 
 ## 1. Contexto e problema
 
-> RASCUNHO: o autor reescreve esta seção com as próprias palavras.
+Eu comecei o projeto pensando em um problema ("Qual é a probabilidade de cair um número
+primo em um conjunto de números de 0 a 100, sem reposição?"). Com base nisso, levei o
+problema para a computação para extrair dados sobre números primos e estudar sobre eles.
+Com isso, quis expandir para o conjunto infinito dos números naturais e comparar gráficos
+e dados com várias outras teorias.
 
 Estudar a probabilidade de um número ser primo exige cruzar teoria (Teorema dos Números
 Primos, Dirichlet, modelos probabilísticos) com verificação numérica. Materiais costumam
