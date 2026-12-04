@@ -6,18 +6,22 @@ import math
 from typing import NamedTuple
 
 import numpy as np
-from scipy.stats import chi2
+from scipy.stats import binom, chi2
 
-from primos_prob._validation import require_int_in_range
+from primos_prob._validation import (
+    require_int_in_range,
+    require_integer_vector,
+    require_real,
+    require_real_array,
+)
 
 
 def _require_probability(value: object, name: str) -> float:
     """Exige um número real finito em [0, 1] (nunca bool)."""
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise TypeError(f"{name} deve ser um número real, recebido {type(value).__name__}")
-    if not math.isfinite(value) or not 0.0 <= value <= 1.0:
+    value = require_real(value, name)
+    if not 0.0 <= value <= 1.0:
         raise ValueError(f"{name} deve estar em [0, 1], recebido {value}")
-    return float(value)
+    return value
 
 
 def hypergeom_variance(N: int, K: int, n: int) -> float:
@@ -70,7 +74,7 @@ def finite_population_correction(N: int, n: int) -> float:
         N (int): N >= 2. n (int): 0 <= n <= N.
 
     Pós-condições:
-        Retorna float em [0, 1].
+        Retorna float em [0, N / (N - 1)]. Para n >= 1, o fator está em [0, 1].
 
     Invariantes:
         Função pura.
@@ -90,8 +94,13 @@ def binomial_pmf(k: int, n: int, p: float) -> float:
     Pré-condições:
         n (int): n >= 0. k (int): 0 <= k <= n. p (float): em [0, 1].
 
+    TEOREMA: para n ensaios de Bernoulli independentes e com a mesma probabilidade p,
+    a massa exata é C(n, k) p^k (1-p)^(n-k).
+
     Pós-condições:
-        Retorna float em [0, 1]. A soma sobre k = 0..n vale 1.
+        Retorna aproximação float em [0, 1]. A soma pode diferir de 1 por arredondamento.
+        Usa SciPy em n grande ou sob risco de underflow no produto direto. Massas abaixo
+        do menor subnormal podem arredondar para zero.
 
     Invariantes:
         Função pura.
@@ -103,7 +112,14 @@ def binomial_pmf(k: int, n: int, p: float) -> float:
     n = require_int_in_range(n, "n", min_value=0)
     k = require_int_in_range(k, "k", min_value=0, max_value=n)
     p = _require_probability(p, "p")
-    return math.comb(n, k) * p**k * (1.0 - p) ** (n - k)
+    if p == 0 or p == 1:
+        return float(k == (n if p == 1 else 0))
+    # Para n <= 1024, todo coeficiente C(n, k) cabe em float64.
+    if n <= 1024:
+        probability = math.comb(n, k) * p**k * (1.0 - p) ** (n - k)
+        if probability > 0:
+            return probability
+    return float(binom.pmf(k, n, p))
 
 
 def standard_error_proportion(p: float, n_sims: int) -> float:
@@ -128,21 +144,25 @@ def standard_error_proportion(p: float, n_sims: int) -> float:
 
 
 def _validated_counts(observed_counts: object) -> np.ndarray:
-    counts = np.asarray(observed_counts)
-    if counts.ndim != 1 or counts.size == 0:
-        raise ValueError("observed_counts deve ser um vetor 1D não vazio")
-    if not np.issubdtype(counts.dtype, np.integer) or np.any(counts < 0):
-        raise ValueError("observed_counts deve conter inteiros não negativos")
-    if counts.sum() < 1:
+    try:
+        counts = require_integer_vector(observed_counts, "observed_counts")
+    except TypeError as error:
+        raise ValueError("observed_counts deve conter inteiros não negativos") from error
+    if counts.size == 0 or np.any(counts < 0):
+        raise ValueError("observed_counts deve ser um vetor não vazio de inteiros não negativos")
+    total = sum(map(int, counts))
+    if total > np.iinfo(np.int64).max:
+        raise ValueError("a soma de observed_counts excede o limite de int64")
+    if total < 1:
         raise ValueError("observed_counts deve ter ao menos uma observação")
-    return counts.astype(np.int64)
+    return counts.astype(np.int64, copy=False)
 
 
 def _validated_probabilities(probabilities: object, size: int) -> np.ndarray:
-    probs = np.asarray(probabilities, dtype=float)
+    probs = require_real_array(probabilities, "probabilities")
     if probs.ndim != 1 or probs.size != size:
         raise ValueError("probabilities deve ser 1D e ter o mesmo tamanho de observed_counts")
-    if not np.all(np.isfinite(probs)) or np.any(probs < 0.0) or np.any(probs > 1.0):
+    if np.any(probs < 0.0) or np.any(probs > 1.0):
         raise ValueError("probabilities deve conter valores finitos em [0, 1]")
     return probs
 
@@ -193,8 +213,15 @@ def chi_square_gof(
     Estatística: soma de (O - E)^2 / E nos grupos; graus de liberdade = grupos - 1
     (nenhum parâmetro estimado dos dados).
 
+    TEOREMA assintótico de Pearson: o referencial qui-quadrado vale no limite sob a
+    hipótese nula com observações independentes e probabilidades conhecidas. O agrupamento
+    usa somente as probabilidades sob a hipótese nula e o tamanho da amostra. O mínimo 5
+    é uma heurística para a qualidade da aproximação em uma amostra finita.
+    Complexidade: O(k) tempo e memória para k categorias. As somas de contagens são
+    exatas até int64; as contagens esperadas e o valor-p são aproximações em float64.
+
     Pré-condições:
-        observed_counts: vetor 1D de inteiros >= 0, soma n >= 1.
+        observed_counts: vetor 1D de inteiros >= 0, com soma positiva que cabe em int64.
         probabilities: vetor 1D, mesmo tamanho, valores em [0, 1] com soma 1 (tol. 1e-9).
         min_expected (float): finito e > 0.
 
@@ -205,13 +232,17 @@ def chi_square_gof(
         Entradas não são alteradas.
 
     Erros:
-        ValueError: formato inválido, soma != 1, min_expected inválido ou grupos < 2.
+        TypeError: probabilidades ou min_expected não reais.
+        ValueError: formato, total, suporte, soma ou mínimo inválido; menos de dois grupos.
     """
     counts = _validated_counts(observed_counts)
     probs = _validated_probabilities(probabilities, counts.size)
     if not math.isclose(float(probs.sum()), 1.0, abs_tol=1e-9):
         raise ValueError(f"probabilities deve somar 1, soma = {probs.sum()}")
-    if not math.isfinite(min_expected) or min_expected <= 0:
+    if np.any((probs == 0) & (counts > 0)):
+        raise ValueError("observed_counts contém observações fora do suporte de probabilities")
+    min_expected = require_real(min_expected, "min_expected")
+    if min_expected <= 0:
         raise ValueError("min_expected deve ser finito e > 0")
 
     expected = counts.sum() * probs

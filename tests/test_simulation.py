@@ -66,12 +66,14 @@ def test_value_errors(n_draws: int, n_sims: int) -> None:
 def test_integer_type_errors(n_draws: object, n_sims: object) -> None:
     with pytest.raises(TypeError):
         simulate_prime_counts(
-            POPULATION, PRIMES, n_draws, n_sims, np.random.default_rng(1)  # type: ignore[arg-type]
+            POPULATION,
+            PRIMES,
+            n_draws,
+            n_sims,
+            np.random.default_rng(1),  # type: ignore[arg-type]
         )
 
 
 def test_primes_outside_population_value_error() -> None:
     with pytest.raises(ValueError):
-        simulate_prime_counts(
-            POPULATION, np.array([2, 3, 200]), 10, 5, np.random.default_rng(1)
-        )
+        simulate_prime_counts(POPULATION, np.array([2, 3, 200]), 10, 5, np.random.default_rng(1))

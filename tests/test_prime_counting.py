@@ -105,8 +105,9 @@ def test_approximations_reject_invalid_x(func, bad: float) -> None:  # type: ign
 def test_x_over_log_and_inverse_log_values() -> None:
     assert x_over_log(math.e**5) == pytest.approx(math.e**5 / 5)
     assert inverse_log(math.e**5) == pytest.approx(0.2)
-    assert np.allclose(x_over_log(np.array([1e3, 1e6])) / np.array([1e3, 1e6]),
-                       inverse_log(np.array([1e3, 1e6])))
+    assert np.allclose(
+        x_over_log(np.array([1e3, 1e6])) / np.array([1e3, 1e6]), inverse_log(np.array([1e3, 1e6]))
+    )
 
 
 def test_li_is_a_better_approximation_than_x_over_log(pi_1e7: np.ndarray) -> None:
@@ -188,8 +189,14 @@ def test_summary_does_not_modify_inputs() -> None:
 
 @pytest.mark.parametrize(
     "pi",
-    [np.array([0, 0, 2, 3]), np.array([0, 1, 1, 2]), np.array([0, 0, 1, 0]), np.array([0, 0]),
-     np.array([0.0, 0.0, 1.0, 2.0]), np.zeros((3, 3), dtype=int)],
+    [
+        np.array([0, 0, 2, 3]),
+        np.array([0, 1, 1, 2]),
+        np.array([0, 0, 1, 0]),
+        np.array([0, 0]),
+        np.array([0.0, 0.0, 1.0, 2.0]),
+        np.zeros((3, 3), dtype=int),
+    ],
 )
 def test_summary_rejects_invalid_counting_functions(pi: np.ndarray) -> None:
     with pytest.raises(ValueError):
@@ -205,3 +212,14 @@ def test_summary_rejects_out_of_range_xs(xs: np.ndarray) -> None:
 def test_summary_rejects_non_integer_xs() -> None:
     with pytest.raises(TypeError):
         counting_summary(prime_counting_array(1000), np.array([10.0, 20.0]))
+
+
+@pytest.mark.parametrize("bad", ["10", ["10"], [True, 10], np.array([10 + 2j])])
+def test_approximation_rejects_implicit_cast(bad: object) -> None:
+    with pytest.raises(TypeError, match="x"):
+        x_over_log(bad)  # type: ignore[arg-type]
+
+
+def test_inverse_log_domain_includes_values_above_one() -> None:
+    assert inverse_log(2) == pytest.approx(1 / np.log(2))
+    assert inverse_log(2) > 1

@@ -7,7 +7,7 @@ from typing import NamedTuple
 
 import numpy as np
 
-from primos_prob._validation import require_int_in_range
+from primos_prob._validation import require_int_in_range, require_real_array
 from primos_prob.stats import hypergeom_variance
 from primos_prob.theory import hypergeom_pmf
 
@@ -25,19 +25,15 @@ class PathSummary(NamedTuple):
 
 def require_paths(paths: object) -> np.ndarray:
     """Valida e devolve ``paths`` como array float 2D (n_paths, n_rounds) em [0, 1]."""
-    arr = np.asarray(paths, dtype=float)
+    arr = require_real_array(paths, "paths")
     if arr.ndim != 2 or arr.shape[0] < 1 or arr.shape[1] < 1:
         raise ValueError("paths deve ser uma matriz 2D (n_trajetorias, n_rodadas) não vazia")
-    if not np.all(np.isfinite(arr)):
-        raise ValueError("paths deve conter apenas valores finitos")
     if arr.min() < 0.0 or arr.max() > 1.0:
         raise ValueError("paths deve estar em [0, 1] (fração, não porcentagem)")
     return arr
 
 
-def summarize_paths(
-    paths: np.ndarray, levels: Sequence[float] = DEFAULT_LEVELS
-) -> PathSummary:
+def summarize_paths(paths: np.ndarray, levels: Sequence[float] = DEFAULT_LEVELS) -> PathSummary:
     """Média, variância amostral e quantis, rodada a rodada.
 
     Pré-condições:
@@ -57,7 +53,10 @@ def summarize_paths(
     arr = require_paths(paths)
     if arr.shape[0] < 2:
         raise ValueError("são necessárias ao menos 2 trajetórias para a variância amostral")
-    lv = tuple(float(x) for x in levels)
+    level_array = require_real_array(levels, "levels")
+    if level_array.ndim != 1:
+        raise ValueError("levels deve ser um vetor 1D")
+    lv = tuple(map(float, level_array))
     increasing = all(b > a for a, b in zip(lv, lv[1:], strict=False))
     if len(lv) == 0 or not increasing or any(not 0.0 < x < 1.0 for x in lv):
         raise ValueError("levels deve ser crescente, com valores estritamente em (0, 1)")
@@ -119,3 +118,75 @@ def conditional_probability_variance(n_total: int, n_primes: int, round_number: 
     )
     drawn = round_number - 1
     return hypergeom_variance(n_total, n_primes, drawn) / (n_total - drawn) ** 2
+
+
+class PathAnalysis(NamedTuple):
+    """Dados para comparar trajetórias e a lei exata na última rodada, em frações."""
+
+    rounds: np.ndarray
+    examples: np.ndarray
+    n_paths: int
+    initial_probability: float
+    lower: np.ndarray
+    upper: np.ndarray
+    summary: PathSummary
+    support: np.ndarray
+    theoretical: np.ndarray
+    simulated: np.ndarray
+    support_step: float
+
+
+def analyze_paths(
+    paths: np.ndarray, n_total: int, n_primes: int, n_examples: int = 4
+) -> PathAnalysis:
+    """Prepara estatísticas e suporte de trajetórias sem simular ou gerar figuras.
+
+    Pré-condições: matriz 2D em [0, 1], ao menos duas trajetórias, número de rodadas
+        <= n_total, 2 <= n_total, 0 <= n_primes <= n_total e 0 <= n_examples <= n_paths.
+        O último valor de cada trajetória deve corresponder a uma contagem no suporte.
+    Pós-condições: limites em [0, 1], frequências e probabilidades na ordem do suporte.
+        Exemplos correspondem às primeiras linhas da matriz.
+    Invariantes: a função não altera entradas. A memória para frequências cresce com
+        o suporte; a recuperação das contagens admite erro absoluto de 1e-6.
+    Erros: TypeError para tipos inválidos, ValueError para forma, faixa ou suporte.
+    """
+    arr = require_paths(paths)
+    n_total = require_int_in_range(n_total, "n_total", min_value=2)
+    n_primes = require_int_in_range(n_primes, "n_primes", min_value=0, max_value=n_total)
+    n_paths, n_rounds = arr.shape
+    if n_paths < 2:
+        raise ValueError("são necessárias ao menos 2 trajetórias")
+    if n_rounds > n_total:
+        raise ValueError("n_rounds não pode exceder n_total")
+    n_examples = require_int_in_range(n_examples, "n_examples", min_value=0, max_value=n_paths)
+
+    previous_draws = np.arange(n_rounds)
+    remaining = n_total - previous_draws
+    lower = np.maximum(n_primes - previous_draws, 0) / remaining
+    upper = np.minimum(n_primes, remaining) / remaining
+
+    last_remaining = n_total - (n_rounds - 1)
+    b = n_primes - arr[:, -1] * last_remaining
+    rounded = np.rint(b)
+    if not np.allclose(b, rounded, rtol=0.0, atol=1e-6):
+        raise ValueError("a última rodada não é compatível com contagens inteiras de primos")
+    b_min = max(0, n_rounds - 1 - (n_total - n_primes))
+    b_max = min(n_rounds - 1, n_primes)
+    if rounded.min() < b_min or rounded.max() > b_max:
+        raise ValueError("a última rodada contém valores fora do suporte teórico")
+
+    support, probabilities = conditional_probability_distribution(n_total, n_primes, n_rounds)
+    observed = np.bincount((rounded - b_min).astype(np.int64), minlength=support.size)
+    return PathAnalysis(
+        rounds=previous_draws + 1,
+        examples=arr[:n_examples],
+        n_paths=n_paths,
+        initial_probability=n_primes / n_total,
+        lower=lower,
+        upper=upper,
+        summary=summarize_paths(arr),
+        support=support,
+        theoretical=probabilities,
+        simulated=observed[::-1] / n_paths,
+        support_step=1 / last_remaining,
+    )

@@ -165,8 +165,10 @@ Cada função pública documenta pré-condições, pós-condições, invariantes
 levantam `TypeError` ou `ValueError` explícitos, sem correção silenciosa. Aceitam-se `int` e inteiros do NumPy (por exemplo,
 `numpy.int64`); `bool` e `float` são recusados.
 
-    pytest -q          # 482 testes, cerca de 50 s
-    ruff check .       # estilo e erros comuns
+    pytest -q                         # suíte completa
+    pytest -q -m 'not slow'           # verificações rápidas
+    ruff check .
+    ruff format --check src scripts tests
 
 ## Limitações
 

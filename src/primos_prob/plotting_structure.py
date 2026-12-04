@@ -7,9 +7,8 @@ import numpy as np
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 
+from primos_prob._plotting_style import BLACK, BLUE, GRAY, ORANGE
 from primos_prob.prime_structure import StructureData
-
-_BLACK, _BLUE, _ORANGE, _GRAY = "black", "#0072B2", "#D55E00", "0.45"
 
 
 def plot_prime_structure(data: StructureData) -> tuple[Figure, tuple[Axes, Axes, Axes, Axes]]:
@@ -36,18 +35,26 @@ def plot_prime_structure(data: StructureData) -> tuple[Figure, tuple[Axes, Axes,
     ax_a, ax_b, ax_c, ax_d = axes.ravel()
 
     top = float(np.ceil(np.percentile(data.normalized, 99.9)))
-    ax_a.hist(data.normalized, bins=np.linspace(0, top, 30), density=True, color=_BLUE,
-              alpha=0.6, label="lacunas normalizadas (p ≥ 1000)")
+    ax_a.hist(
+        data.normalized,
+        bins=np.linspace(0, top, 30),
+        density=True,
+        color=BLUE,
+        alpha=0.6,
+        label="lacunas normalizadas (p ≥ 1000)",
+    )
     t = np.linspace(0, top, 300)
-    ax_a.plot(t, np.exp(-t), color=_ORANGE, ls="--", lw=2, label="exp(−t): modelo de Cramér")
+    ax_a.plot(t, np.exp(-t), color=ORANGE, ls="--", lw=2, label="exp(−t): heurística de Cramér")
     ax_a.set(title="(a) Lacunas g / ln p", xlabel="g / ln p", ylabel="densidade")
     ax_a.legend()
 
     gap, start = data.record_gap, data.record_start
-    ax_b.loglog(start, gap, "o", color=_BLACK, label="lacunas recordes")
+    ax_b.loglog(start, gap, "o", color=BLACK, label="lacunas recordes")
     p_grid = np.logspace(np.log10(max(start.min(), 2)), np.log10(data.n_max), 200)
-    ax_b.loglog(p_grid, np.log(p_grid), color=_BLUE, ls="-.", label="ln p (lacuna média)")
-    ax_b.loglog(p_grid, np.log(p_grid) ** 2, color=_ORANGE, ls="--", label="(ln p)²  (Cramér)")
+    ax_b.loglog(p_grid, np.log(p_grid), color=BLUE, ls="-.", label="ln p (lacuna média)")
+    ax_b.loglog(
+        p_grid, np.log(p_grid) ** 2, color=ORANGE, ls="--", label="(ln p)² (CONJECTURA de Cramér)"
+    )
     ax_b.set(title="(b) Lacunas recordes", xlabel="p (início da lacuna)", ylabel="lacuna")
     ax_b.legend()
 
@@ -55,19 +62,26 @@ def plot_prime_structure(data: StructureData) -> tuple[Figure, tuple[Axes, Axes,
         zip(data.residue_classes, data.residue_deviation, strict=True)
     ):
         offsets = np.linspace(-0.25, 0.25, len(classes)) if len(classes) > 1 else np.zeros(1)
-        ax_c.plot(k + offsets, 100 * deviation, "o", color=_BLUE)
+        ax_c.plot(k + offsets, 100 * deviation, "o", color=BLUE)
         for off, a, dev in zip(offsets, classes, deviation, strict=True):
-            ax_c.annotate(str(a), (k + off, 100 * dev), textcoords="offset points",
-                          xytext=(0, 6), ha="center", fontsize=8)
-    ax_c.axhline(0, color=_GRAY, lw=1)
+            ax_c.annotate(
+                str(a),
+                (k + off, 100 * dev),
+                textcoords="offset points",
+                xytext=(0, 6),
+                ha="center",
+                fontsize=8,
+            )
+    ax_c.axhline(0, color=GRAY, lw=1)
     ax_c.set_xticks(range(len(data.moduli)), [f"m = {m}" for m in data.moduli])
-    ax_c.set(title=f"(c) Primos por classe de resíduo (até {data.n_max:,})".replace(",", " "),
-             ylabel="desvio da média por classe (%)")
+    ax_c.set(
+        title=f"(c) Primos por classe de resíduo (até {data.n_max:,})".replace(",", " "),
+        ylabel="desvio da média por classe (%)",
+    )
 
-    ax_d.semilogx(data.walk_x, data.walk_d, color=_BLACK, lw=1.6)
-    ax_d.axhline(0, color=_ORANGE, ls="--", lw=1.5, label="empate entre as classes 1 e 3 (mod 4)")
-    ax_d.set(title="(d) Viés de Chebyshev", xlabel="x",
-             ylabel="π(x; 4, 3) − π(x; 4, 1)")
+    ax_d.semilogx(data.walk_x, data.walk_d, color=BLACK, lw=1.6)
+    ax_d.axhline(0, color=ORANGE, ls="--", lw=1.5, label="empate entre as classes 1 e 3 (mod 4)")
+    ax_d.set(title="(d) Viés de Chebyshev", xlabel="x", ylabel="π(x; 4, 3) − π(x; 4, 1)")
     ax_d.legend()
 
     for ax in (ax_a, ax_b, ax_c, ax_d):

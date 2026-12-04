@@ -98,5 +98,9 @@ def test_primes_outside_population_value_error() -> None:
 def test_integer_type_errors(n_rounds: object, n_paths: object) -> None:
     with pytest.raises(TypeError):
         simulate_conditional_paths(
-            POPULATION, PRIMES, n_rounds, n_paths, np.random.default_rng(1)  # type: ignore[arg-type]
+            POPULATION,
+            PRIMES,
+            n_rounds,
+            n_paths,
+            np.random.default_rng(1),  # type: ignore[arg-type]
         )

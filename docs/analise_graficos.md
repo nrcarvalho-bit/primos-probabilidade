@@ -99,14 +99,16 @@ de baixo supõe que **todas** as retiradas anteriores foram primos; a de cima, q
 | 10⁷ | 664 579 | 6,646 | 6,204 | −6,64 % | +0,051 % |
 
 - **TEOREMA (números primos).** π(x) ~ x/ln x. Logo P_N = π(N)/N ~ 1/ln N → 0: o conjunto dos
-  primos tem **densidade natural 0**. A convergência é lenta: em 10⁷ ainda vale π(x)/(x/ln x) = 1,07.
+  primos tem **densidade natural 0**. **OBSERVAÇÃO EMPÍRICA.** Em 10⁷, π(x)/(x/ln x) ≈ 1,07.
 - **TEOREMA.** π(x) = Li(x) + O(x·exp(−c·√ln x)).
 - **OBSERVAÇÃO EMPÍRICA.** Li(x) é muito melhor que x/ln x (0,05 % contra 6,6 % em 10⁷).
   Entre 2 657 e 10⁷ vale Li(x) > π(x) em todos os pontos testados, e |Li − π| fica abaixo de
   √x·ln x/(8π). Em 10⁷, Li − π = 338.
-- **CONJECTURA.** A cota √x·ln x/(8π) só vale sob a hipótese de Riemann (aberta). O gráfico a
-  mostra como referência, não como fato. **TEOREMA (Littlewood).** π(x) − Li(x) muda de sinal
-  infinitas vezes, mas o primeiro cruzamento está fora do alcance de qualquer cálculo direto.
+- **TEOREMA condicional (Schoenfeld, 1976).** Sob a hipótese de Riemann, que segue como
+  **CONJECTURA**, |π(x) − li(x)| < √x·ln x/(8π) para x ≥ 2 657. A cota usa a integral
+  usual li(x). O gráfico compara a cota com a integral deslocada Li(x) = li(x) − li(2)
+  como **OBSERVAÇÃO EMPÍRICA** nos pontos avaliados. **TEOREMA (Littlewood).** A diferença
+  entre π(x) e li(x) muda de sinal infinitas vezes.
 - **Resposta à pergunta do projeto.** Não existe probabilidade uniforme sobre os números
   naturais (não há medida de probabilidade σ-aditiva que dê o mesmo peso a todos). Em vez
   disso estudam-se os limites de P_N: aqui P_N tende a 0, decaindo como 1/ln N.
@@ -139,8 +141,10 @@ de baixo supõe que **todas** as retiradas anteriores foram primos; a de cima, q
   (Cramér):** limsup g/(ln p)² = 1. **OBSERVAÇÃO:** as razões dos recordes com p ≥ 1000 ficam
   abaixo de 0,71. **CONJECTURA:** infinitos primos gêmeos (e a fórmula de Hardy-Littlewood
   acima); não se sabe sequer se há infinitos.
-- **(c) Resíduos.** **TEOREMA (Dirichlet):** cada classe coprima com m contém infinitos primos,
-  com densidade 1/φ(m). **OBSERVAÇÃO:** até 10⁷ nenhuma classe se afasta mais de 0,11 % da média.
+- **(c) Resíduos.** **TEOREMA (Dirichlet):** cada classe coprima com m contém infinitos primos.
+  **TEOREMA (números primos em progressões):** para m fixo, a proporção de primos em cada
+  classe coprima tende a 1/φ(m). **OBSERVAÇÃO EMPÍRICA:** até 10⁷, o desvio máximo foi menor
+  que 0,11 % nos módulos avaliados.
 - **(d) Viés de Chebyshev.** **OBSERVAÇÃO:** há mais primos 4k+3 que 4k+1 em 99,95 % dos primos
   ímpares até 10⁷. **TEOREMA (Littlewood):** a diferença muda de sinal infinitas vezes; a
   primeira inversão é em 26 861 (Leech, 1957). **TEOREMA CONDICIONAL** (Rubinstein e Sarnak,
@@ -160,5 +164,5 @@ de baixo supõe que **todas** as retiradas anteriores foram primos; a de cima, q
 python scripts/run_prototype.py   # figuras 1 a 3 e manifest.yaml
 python scripts/run_counting.py    # figura 4 e manifest_contagem.yaml
 python scripts/run_structure.py   # figura 5 e manifest_estrutura.yaml
-pytest -q                         # 476 testes
+pytest -q
 ```

@@ -40,8 +40,15 @@ def test_pmf_is_zero_outside_support(k: int, n_total: int, n_succ: int, n_draws:
 
 @pytest.mark.parametrize(
     "args",
-    [(-1, 101, 25, 10), (11, 101, 25, 10), (0, 101, 102, 10), (0, 101, 25, 102),
-     (0, 101, -1, 10), (0, 101, 25, -1), (0, -5, 0, 0)],
+    [
+        (-1, 101, 25, 10),
+        (11, 101, 25, 10),
+        (0, 101, 102, 10),
+        (0, 101, 25, 102),
+        (0, 101, -1, 10),
+        (0, 101, 25, -1),
+        (0, -5, 0, 0),
+    ],
 )
 def test_pmf_value_errors(args: tuple[int, int, int, int]) -> None:
     with pytest.raises(ValueError):
@@ -81,8 +88,16 @@ def test_conditional_probability_stays_in_unit_interval() -> None:
 
 @pytest.mark.parametrize(
     "args",
-    [(101, 25, 90, 0), (101, 25, 5, 6), (101, 25, 101, 0), (101, 25, -1, 0),
-     (101, 25, 5, -1), (101, 102, 5, 0), (0, 0, 0, 0), (101, 25, 30, 26)],
+    [
+        (101, 25, 90, 0),
+        (101, 25, 5, 6),
+        (101, 25, 101, 0),
+        (101, 25, -1, 0),
+        (101, 25, 5, -1),
+        (101, 102, 5, 0),
+        (0, 0, 0, 0),
+        (101, 25, 30, 26),
+    ],
 )
 def test_conditional_probability_value_errors(args: tuple[int, int, int, int]) -> None:
     with pytest.raises(ValueError):
@@ -92,3 +107,8 @@ def test_conditional_probability_value_errors(args: tuple[int, int, int, int]) -
 def test_conditional_probability_type_error() -> None:
     with pytest.raises(TypeError):
         conditional_prime_probability(101, 25, True, 0)  # type: ignore[arg-type]
+
+
+def test_hypergeometric_complement_symmetry() -> None:
+    for k in range(51):
+        assert hypergeom_pmf(k, 120, 42, 50) == hypergeom_pmf(50 - k, 120, 78, 50)

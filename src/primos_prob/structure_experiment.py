@@ -2,20 +2,19 @@
 
 from __future__ import annotations
 
-import csv
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, NamedTuple
 
-import matplotlib.pyplot as plt
 import numpy as np
-import yaml
 
+from primos_prob._experiment_io import config_fields, read_yaml, save_figure, write_csv
 from primos_prob._validation import require_int_in_range
 from primos_prob.manifest import build_manifest, write_manifest
 from primos_prob.plotting_structure import plot_prime_structure
 from primos_prob.prime_counting import MAX_N
 from primos_prob.prime_structure import (
+    StructureData,
     cramer_ratio,
     first_chebyshev_reversal,
     prime_array,
@@ -25,7 +24,6 @@ from primos_prob.prime_structure import (
     twin_prime_estimate,
 )
 
-_FIGURE_DPI = 150
 _MIN_N_MAX = 10_000
 
 
@@ -41,8 +39,10 @@ class StructureConfig:
     n_walk_points: int
 
     def __post_init__(self) -> None:
-        require_int_in_range(self.n_max, "n_max", min_value=_MIN_N_MAX, max_value=MAX_N)
-        require_int_in_range(self.n_walk_points, "n_walk_points", min_value=2)
+        n_max = require_int_in_range(self.n_max, "n_max", min_value=_MIN_N_MAX, max_value=MAX_N)
+        n_walk_points = require_int_in_range(self.n_walk_points, "n_walk_points", min_value=2)
+        object.__setattr__(self, "n_max", n_max)
+        object.__setattr__(self, "n_walk_points", n_walk_points)
 
 
 class StructureResult(NamedTuple):
@@ -63,29 +63,18 @@ def load_structure_config(path: Path | str) -> StructureConfig:
     Erros: FileNotFoundError (arquivo); ValueError (YAML, seção, campo ou faixa);
         TypeError (valor não inteiro).
     """
-    try:
-        data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
-    except yaml.YAMLError as error:
-        raise ValueError(f"configuração: YAML inválido ({error})") from error
-    if not isinstance(data, dict) or not isinstance(data.get("structure"), dict):
-        raise ValueError("configuração: seção 'structure' ausente ou inválida")
-    section = data["structure"]
-    for key in ("n_max", "n_walk_points"):
-        if key not in section:
-            raise ValueError(f"configuração: campo 'structure.{key}' ausente")
-    return StructureConfig(n_max=section["n_max"], n_walk_points=section["n_walk_points"])
+    values = config_fields(read_yaml(path), "structure", ("n_max", "n_walk_points"))
+    return StructureConfig(**values)
 
 
-def _write_residue_table(data: Any, path: Path) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.writer(handle, lineterminator="\n")
-        writer.writerow(("modulus", "residue_class", "relative_deviation"))
-        for modulus, classes, deviation in zip(
-            data.moduli, data.residue_classes, data.residue_deviation, strict=True
-        ):
-            for a, dev in zip(classes, deviation, strict=True):
-                writer.writerow((modulus, int(a), f"{float(dev):.10g}"))
+def _write_residue_table(data: StructureData, path: Path) -> None:
+    residues = zip(data.moduli, data.residue_classes, data.residue_deviation, strict=True)
+    rows = (
+        (modulus, int(residue), f"{float(dev):.10g}")
+        for modulus, classes, deviation in residues
+        for residue, dev in zip(classes, deviation, strict=True)
+    )
+    write_csv(path, ("modulus", "residue_class", "relative_deviation"), rows)
 
 
 def run_structure_experiment(
@@ -109,12 +98,8 @@ def run_structure_experiment(
     table_path = out / "tabela_residuos.csv"
     _write_residue_table(data, table_path)
     figure_path = out / "figures" / "estrutura_primos.png"
-    figure_path.parent.mkdir(parents=True, exist_ok=True)
     fig, _ = plot_prime_structure(data)
-    try:
-        fig.savefig(figure_path, dpi=_FIGURE_DPI, facecolor="white")
-    finally:
-        plt.close(fig)
+    save_figure(fig, figure_path, facecolor="white")
 
     gaps = prime_gaps(primes)
     big = data.record_start >= 1000

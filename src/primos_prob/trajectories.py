@@ -4,9 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from primos_prob._validation import require_int_in_range
-
-_CHUNK_ELEMENTS = 2_000_000  # limita a memória: blocos de (trajetórias x população)
+from primos_prob._sampling import CHUNK_ELEMENTS, prime_membership
+from primos_prob._validation import require_generator, require_int_in_range
 
 
 def simulate_conditional_paths(
@@ -18,13 +17,18 @@ def simulate_conditional_paths(
 ) -> np.ndarray:
     """Simula trajetórias de P(próxima retirada ser primo | retiradas anteriores).
 
-    Em cada trajetória, embaralha a população e acompanha, na rodada r (r = 1..n_rounds), a
+    TEOREMA: dados N elementos distintos de uma população com K primos e b primos
+    observados nas primeiras r - 1 retiradas uniformes sem reposição, a próxima retirada
+    é prima com probabilidade (K - b) / (N - r + 1).
+    Cada trajetória ordena escores pseudoaleatórios em precisão finita e acompanha a
     probabilidade condicional (K - b) / (N - (r - 1)), em que b é o número de primos já
     sorteados nas r - 1 retiradas anteriores, K o total de primos e N o tamanho da população.
+    Ordenar os escores custa tipicamente O(n_paths * N log N). A matriz de retorno ocupa
+    O(n_paths * n_rounds). Os empates são possíveis e a divisão final usa float64.
 
     Pré-condições:
         population (np.ndarray): população finita, sem repetições.
-        primes (np.ndarray): subconjunto de ``population``.
+        primes (np.ndarray): subconjunto de inteiros distintos de ``population``.
         n_rounds (int): 1 <= n_rounds <= len(population).
         n_paths (int): n_paths >= 1.
         rng (np.random.Generator): gerador recebido de fora (nunca criado aqui).
@@ -42,20 +46,14 @@ def simulate_conditional_paths(
             são ``int`` (ou são ``bool``).
         ValueError: ``n_rounds`` ou ``n_paths`` fora da faixa; algum primo fora da população.
     """
-    if not isinstance(rng, np.random.Generator):
-        raise TypeError(f"rng deve ser numpy.random.Generator, recebido {type(rng).__name__}")
-    population = np.asarray(population)
-    primes = np.asarray(primes)
-    size = len(population)
+    require_generator(rng)
+    is_prime = prime_membership(population, primes)
+    size = is_prime.size
     n_rounds = require_int_in_range(n_rounds, "n_rounds", min_value=1, max_value=size)
     n_paths = require_int_in_range(n_paths, "n_paths", min_value=1)
-    if not np.isin(primes, population).all():
-        raise ValueError("primes contém elementos que não pertencem a population")
-
-    is_prime = np.isin(population, primes)
     n_primes = int(is_prime.sum())
     remaining = size - np.arange(n_rounds)  # N - (r - 1) para r = 1..n_rounds
-    chunk = max(1, _CHUNK_ELEMENTS // size)
+    chunk = max(1, CHUNK_ELEMENTS // size)
     paths = np.empty((n_paths, n_rounds), dtype=np.float64)
     for start in range(0, n_paths, chunk):
         stop = min(start + chunk, n_paths)

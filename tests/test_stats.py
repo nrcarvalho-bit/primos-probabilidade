@@ -155,3 +155,23 @@ def test_value_errors(call) -> None:
 def test_type_errors(call) -> None:
     with pytest.raises(TypeError):
         call()
+
+
+def test_binomial_pmf_avoids_overflow_in_central_coefficient() -> None:
+    assert binomial_pmf(1000, 2000, 0.5) == pytest.approx(sp.binom.pmf(1000, 2000, 0.5))
+
+
+def test_chi_square_rejects_observations_outside_supplied_support() -> None:
+    with pytest.raises(ValueError, match="suporte"):
+        chi_square_gof([20, 2, 20], [0.5, 0.0, 0.5])
+
+
+def test_chi_square_rejects_int64_total_overflow() -> None:
+    with pytest.raises(ValueError, match="int64"):
+        chi_square_gof([2**62, 2**62], [0.5, 0.5])
+
+
+@pytest.mark.parametrize("bad", [["0.5", "0.5"], [True, 0.5], np.array([0.5 + 1j, 0.5])])
+def test_chi_square_rejects_nonreal_probabilities(bad: object) -> None:
+    with pytest.raises(TypeError, match="probabilities"):
+        chi_square_gof([20, 20], bad)

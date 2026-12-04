@@ -66,3 +66,10 @@ def test_module_entry_point_runs_prototype(workdir: Path) -> None:
     )
     assert proc.returncode == 0, proc.stderr
     assert (workdir / "saida" / "resultados_prototipo.csv").is_file()
+
+
+@pytest.mark.slow
+def test_all_default_csvs_match_versioned_outputs(workdir: Path) -> None:
+    assert main(["all", "--out", "saida"]) == 0
+    for name in ("resultados_prototipo.csv", "tabela_contagem_primos.csv", "tabela_residuos.csv"):
+        assert (workdir / "saida" / name).read_bytes() == (ROOT / "reports" / name).read_bytes()

@@ -10,9 +10,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from primos_prob._validation import require_int_in_range
-
-_CHUNK_ELEMENTS = 2_000_000  # limita a memória: blocos de (simulações x população)
+from primos_prob._sampling import CHUNK_ELEMENTS, prime_membership
+from primos_prob._validation import require_generator, require_int_in_range
 
 
 def simulate_prime_counts_vectorized(
@@ -25,11 +24,14 @@ def simulate_prime_counts_vectorized(
     """Simula quantos primos saem em ``n_sims`` sorteios sem reposição, sem laço por simulação.
 
     Para cada simulação, atribui um número uniforme a cada elemento da população e escolhe os
-    ``n_draws`` menores. Isso equivale a uma amostra aleatória simples sem reposição.
+    ``n_draws`` menores. TEOREMA: para escores contínuos, independentes e identicamente
+    distribuídos, a ordem é uma permutação uniforme e a amostra é uniforme sem reposição.
+    O gerador usa precisão finita, então empates são possíveis. A partição vetorizada
+    usa tempo proporcional a n_sims vezes o tamanho da população após a validação.
 
     Pré-condições:
         population (np.ndarray): população finita, sem repetições.
-        primes (np.ndarray): subconjunto de ``population``.
+        primes (np.ndarray): subconjunto de inteiros distintos de ``population``.
         n_draws (int): 1 <= n_draws <= len(population).
         n_sims (int): n_sims >= 1.
         rng (np.random.Generator): gerador recebido de fora (nunca criado aqui).
@@ -46,18 +48,12 @@ def simulate_prime_counts_vectorized(
             ``int`` (ou são ``bool``).
         ValueError: ``n_draws`` ou ``n_sims`` fora da faixa; algum primo fora da população.
     """
-    if not isinstance(rng, np.random.Generator):
-        raise TypeError(f"rng deve ser numpy.random.Generator, recebido {type(rng).__name__}")
-    population = np.asarray(population)
-    primes = np.asarray(primes)
-    size = len(population)
+    require_generator(rng)
+    is_prime = prime_membership(population, primes)
+    size = is_prime.size
     n_draws = require_int_in_range(n_draws, "n_draws", min_value=1, max_value=size)
     n_sims = require_int_in_range(n_sims, "n_sims", min_value=1)
-    if not np.isin(primes, population).all():
-        raise ValueError("primes contém elementos que não pertencem a population")
-
-    is_prime = np.isin(population, primes)
-    chunk = max(1, _CHUNK_ELEMENTS // size)
+    chunk = max(1, CHUNK_ELEMENTS // size)
     counts = np.empty(n_sims, dtype=np.int64)
     for start in range(0, n_sims, chunk):
         stop = min(start + chunk, n_sims)
@@ -94,8 +90,7 @@ def simulate_prime_counts_direct(
         TypeError: ``rng`` inválido ou argumentos não inteiros (ou ``bool``).
         ValueError: argumentos fora das faixas.
     """
-    if not isinstance(rng, np.random.Generator):
-        raise TypeError(f"rng deve ser numpy.random.Generator, recebido {type(rng).__name__}")
+    require_generator(rng)
     n_total = require_int_in_range(n_total, "n_total", min_value=1)
     n_primes = require_int_in_range(n_primes, "n_primes", min_value=0, max_value=n_total)
     n_draws = require_int_in_range(n_draws, "n_draws", min_value=1, max_value=n_total)

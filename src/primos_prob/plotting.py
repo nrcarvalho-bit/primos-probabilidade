@@ -6,19 +6,19 @@ from collections.abc import Sequence
 
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.axes import Axes
+from matplotlib.figure import Figure
+
+from primos_prob._validation import require_int_in_range, require_real, require_real_array
 
 
-def _validate_1d_array(
-    data: Sequence[float | int] | np.ndarray, name: str
-) -> np.ndarray:
+def _validate_1d_array(data: Sequence[float | int] | np.ndarray, name: str) -> np.ndarray:
     """Valida se uma sequência/array é 1D, não vazia e contém apenas valores finitos."""
-    arr = np.asarray(data, dtype=float)
+    arr = require_real_array(data, name)
     if arr.ndim != 1:
         raise ValueError(f"O parâmetro '{name}' deve ser um array 1D.")
     if arr.size == 0:
         raise ValueError(f"O parâmetro '{name}' não pode ser vazio.")
-    if not np.all(np.isfinite(arr)):
-        raise ValueError(f"O parâmetro '{name}' contém valores não finitos (NaN ou Inf).")
     return arr
 
 
@@ -35,7 +35,7 @@ def plot_pmf_comparison(
     expected_value: float,
     n_sims: int,
     n_draws: int,
-) -> tuple[plt.Figure, plt.Axes]:
+) -> tuple[Figure, Axes]:
     """Plota a comparação de probabilidades (Teórica vs Simulada) da contagem de primos.
 
     Pré-condições:
@@ -65,8 +65,9 @@ def plot_pmf_comparison(
             f"len(theoretical)={len(teo_arr)}, len(simulated)={len(sim_arr)}."
         )
 
-    if not np.isfinite(expected_value):
-        raise ValueError("O parâmetro 'expected_value' deve ser um valor finito.")
+    expected_value = require_real(expected_value, "expected_value")
+    n_sims = require_int_in_range(n_sims, "n_sims", min_value=1)
+    n_draws = require_int_in_range(n_draws, "n_draws", min_value=1)
     _require_probabilities(teo_arr, "theoretical")
     _require_probabilities(sim_arr, "simulated")
     prob_teo = teo_arr * 100.0
@@ -124,7 +125,7 @@ def plot_conditional_dynamics(
     p_only_primes: Sequence[float] | np.ndarray,
     p_only_nonprimes: Sequence[float] | np.ndarray,
     p_with_replacement: float,
-) -> tuple[plt.Figure, plt.Axes]:
+) -> tuple[Figure, Axes]:
     """Plota a dinâmica condicional da probabilidade ao longo das retiradas sem reposição.
 
     Pré-condições:
@@ -153,8 +154,7 @@ def plot_conditional_dynamics(
             f"len(p_only_primes)={len(p_primes_arr)}, len(p_only_nonprimes)={len(p_nonprimes_arr)}."
         )
 
-    if not np.isfinite(p_with_replacement):
-        raise ValueError("O parâmetro 'p_with_replacement' deve ser um valor finito.")
+    p_with_replacement = require_real(p_with_replacement, "p_with_replacement")
 
     _require_probabilities(p_primes_arr, "p_only_primes")
     _require_probabilities(p_nonprimes_arr, "p_only_nonprimes")

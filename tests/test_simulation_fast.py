@@ -108,8 +108,14 @@ def test_vectorized_primes_outside_population_value_error() -> None:
 
 @pytest.mark.parametrize(
     ("n_total", "n_primes", "n_draws", "n_sims"),
-    [(0, 0, 1, 5), (101, 102, 10, 5), (101, -1, 10, 5), (101, 25, 0, 5), (101, 25, 102, 5),
-     (101, 25, 10, 0)],
+    [
+        (0, 0, 1, 5),
+        (101, 102, 10, 5),
+        (101, -1, 10, 5),
+        (101, 25, 0, 5),
+        (101, 25, 102, 5),
+        (101, 25, 10, 0),
+    ],
 )
 def test_direct_value_errors(n_total: int, n_primes: int, n_draws: int, n_sims: int) -> None:
     with pytest.raises(ValueError):
@@ -120,9 +126,17 @@ def test_direct_value_errors(n_total: int, n_primes: int, n_draws: int, n_sims: 
 def test_integer_type_errors(bad: object) -> None:
     with pytest.raises(TypeError):
         simulate_prime_counts_vectorized(
-            POPULATION, PRIMES, bad, 5, np.random.default_rng(1)  # type: ignore[arg-type]
+            POPULATION,
+            PRIMES,
+            bad,
+            5,
+            np.random.default_rng(1),  # type: ignore[arg-type]
         )
     with pytest.raises(TypeError):
         simulate_prime_counts_direct(
-            N, K, 10, bad, np.random.default_rng(1)  # type: ignore[arg-type]
+            N,
+            K,
+            10,
+            bad,
+            np.random.default_rng(1),  # type: ignore[arg-type]
         )

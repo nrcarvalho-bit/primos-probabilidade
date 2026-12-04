@@ -59,8 +59,9 @@ def test_config_missing_file() -> None:
 
 def test_run_writes_outputs_and_manifest(tmp_path: Path) -> None:
     config_path = _write_config(tmp_path)
-    result = run_counting_experiment(load_counting_config(config_path), config_path,
-                                     tmp_path / "out", tmp_path)
+    result = run_counting_experiment(
+        load_counting_config(config_path), config_path, tmp_path / "out", tmp_path
+    )
     assert result.table_path.is_file() and result.figure_path.is_file()
     assert result.manifest_path.is_file()
     manifest = yaml.safe_load(result.manifest_path.read_text(encoding="utf-8"))
@@ -72,8 +73,9 @@ def test_run_writes_outputs_and_manifest(tmp_path: Path) -> None:
 
 def test_summary_has_exact_values_and_simple_types(tmp_path: Path) -> None:
     config_path = _write_config(tmp_path, n_max=100_000)
-    s = run_counting_experiment(load_counting_config(config_path), config_path,
-                                tmp_path / "o", tmp_path).summary
+    s = run_counting_experiment(
+        load_counting_config(config_path), config_path, tmp_path / "o", tmp_path
+    ).summary
     assert s["n_max"] == 100_000 and s["pi_at_n_max"] == 9592
     assert s["density_at_n_max"] == pytest.approx(0.09592)
     assert s["li_always_above_pi_from_2657"] is True
@@ -83,11 +85,17 @@ def test_summary_has_exact_values_and_simple_types(tmp_path: Path) -> None:
 
 def test_table_contains_powers_of_ten_and_known_counts(tmp_path: Path) -> None:
     config_path = _write_config(tmp_path, n_max=100_000)
-    table = run_counting_experiment(load_counting_config(config_path), config_path,
-                                    tmp_path / "o", tmp_path).table_path
+    table = run_counting_experiment(
+        load_counting_config(config_path), config_path, tmp_path / "o", tmp_path
+    ).table_path
     rows = {line.split(",")[0]: line.split(",")[1] for line in table.read_text().splitlines()[1:]}
     assert [rows[k] for k in ("10", "100", "1000", "10000", "100000")] == [
-        "4", "25", "168", "1229", "9592"]
+        "4",
+        "25",
+        "168",
+        "1229",
+        "9592",
+    ]
 
 
 def test_same_config_gives_identical_table(tmp_path: Path) -> None:
@@ -100,8 +108,9 @@ def test_same_config_gives_identical_table(tmp_path: Path) -> None:
 
 def test_missing_config_file_for_manifest(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError):
-        run_counting_experiment(CountingConfig(5000, 10), tmp_path / "nao.yaml",
-                                tmp_path / "o", tmp_path)
+        run_counting_experiment(
+            CountingConfig(5000, 10), tmp_path / "nao.yaml", tmp_path / "o", tmp_path
+        )
 
 
 @pytest.mark.parametrize("n_max, n_points", [(100, 10), (5000, 1)])
