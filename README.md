@@ -76,7 +76,7 @@ $(N, K, r-1)$. Daí $E[p_r] = K/N$ e $\mathrm{Var}(p_r) = \mathrm{Var}(b_r)/(N-(
 Requer Python 3.10 ou superior (desenvolvido e testado em Python 3.14.4, WSL2/Ubuntu; outras versões
 não foram testadas).
 
-    git clone <URL-DO-REPOSITORIO>
+    git clone https://github.com/nrcarvalho-bit/primos-probabilidade.git
     cd primos-probabilidade
     python -m venv .venv
     source .venv/bin/activate        # Windows: .venv\Scripts\activate
