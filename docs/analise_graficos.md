@@ -139,8 +139,11 @@ de baixo supõe que **todas** as retiradas anteriores foram primos; a de cima, q
 | primeira inversão de Chebyshev (mod 4) | p = 26 861 |
 | π(x; 4, 3) − π(x; 4, 1) em 10⁷ | 218 |
 
-- **(a) Lacunas.** **TEOREMA:** a lacuna média até x é x/π(x) ~ ln x. **heurística (Cramér):**
-  g/ln p seguiria uma exponencial de média 1. **OBSERVAÇÃO EMPÍRICA:** a média é 1,0005, mas o
+- **(a) Lacunas.** Para $x \ge 3$, a média exata das lacunas acumuladas até $x$ é
+  $\frac{p_{\pi(x)} - 2}{\pi(x) - 1}$, com $p_{\pi(x)}$ o maior primo $\le x$. A soma
+  das lacunas consecutivas é telescópica. Pelo **TEOREMA dos números primos**, essa média
+  é assintótica a $\ln x$ quando $x \to \infty$. **heurística (Cramér):** g/ln p seguiria
+  uma exponencial de média 1. **OBSERVAÇÃO EMPÍRICA:** a média é 1,0005, mas o
   desvio-padrão é 0,83, menor que 1: as lacunas reais são **mais regulares** que o modelo
   aleatório simples até 10⁷. O histograma é "dentado" porque as lacunas são inteiros pares.
 - **(b) Lacunas recordes.** **TEOREMA:** há lacunas arbitrariamente grandes. **CONJECTURA
