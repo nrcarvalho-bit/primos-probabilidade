@@ -150,10 +150,11 @@ de baixo supõe que **todas** as retiradas anteriores foram primos; a de cima, q
   (Cramér):** limsup g/(ln p)² = 1. **OBSERVAÇÃO:** as razões dos recordes com p ≥ 1000 ficam
   abaixo de 0,71. **CONJECTURA:** infinitos primos gêmeos (e a fórmula de Hardy-Littlewood
   acima); não se sabe sequer se há infinitos.
-- **(c) Resíduos.** **TEOREMA (Dirichlet):** cada classe coprima com m contém infinitos primos.
-  **TEOREMA (números primos em progressões):** para m fixo, a proporção de primos em cada
-  classe coprima tende a 1/φ(m). **OBSERVAÇÃO EMPÍRICA:** até 10⁷, o desvio máximo foi menor
-  que 0,11 % nos módulos avaliados.
+- **(c) Resíduos.** O **teorema de Dirichlet** garante infinitos primos em cada classe
+  $a$ módulo $m$ com $\gcd(a,m)=1$. Para $m$ fixo, a proporção limite $1/\varphi(m)$ dos
+  primos nessa classe vem do **teorema dos números primos em progressões aritméticas**:
+  $\pi(x;m,a)/\pi(x) \to 1/\varphi(m)$ quando $x \to \infty$.
+  **OBSERVAÇÃO EMPÍRICA.** Até 10⁷, o desvio máximo foi menor que 0,11 % nos módulos avaliados.
 - **(d) Viés de Chebyshev.** **OBSERVAÇÃO:** há mais primos 4k+3 que 4k+1 em 99,95 % dos primos
   ímpares até 10⁷. **TEOREMA (Littlewood):** a diferença muda de sinal infinitas vezes; a
   primeira inversão é em 26 861 (Leech, 1957). **TEOREMA CONDICIONAL** (Rubinstein e Sarnak,
