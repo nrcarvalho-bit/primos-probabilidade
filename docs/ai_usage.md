@@ -47,8 +47,6 @@
 
 ## Registro de verificação e erros (passos 4 a 7)
 
-> Rascunho para revisão do autor: reescreva com suas palavras e confirme cada item.
-
 ### Como o trabalho foi dividido
 
 - **Claude (assistente):** escreveu código, testes e scripts, e os executou em ambiente isolado antes de
