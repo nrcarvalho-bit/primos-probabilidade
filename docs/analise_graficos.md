@@ -88,6 +88,8 @@ de baixo supõe que **todas** as retiradas anteriores foram primos; a de cima, q
 
 ### 2.4 `contagem_primos.png`
 
+[Figura de contagem revisada (PNG)](figuras/contagem_primos.png)
+
 | x | π(x) | P_N = π(N)/N (%) | 1/ln N (%) | erro de x/ln x | erro de Li(x) |
 |---:|---:|---:|---:|---:|---:|
 | 10 | 4 | 40,00 | 43,43 | +8,57 % | +28,01 % |
@@ -105,10 +107,11 @@ de baixo supõe que **todas** as retiradas anteriores foram primos; a de cima, q
   Entre 2 657 e 10⁷ vale Li(x) > π(x) em todos os pontos testados, e |Li − π| fica abaixo de
   √x·ln x/(8π). Em 10⁷, Li − π = 338.
 - **TEOREMA condicional (Schoenfeld, 1976).** Sob a hipótese de Riemann, que segue como
-  **CONJECTURA**, |π(x) − li(x)| < √x·ln x/(8π) para x ≥ 2 657. A cota usa a integral
-  usual li(x). O gráfico compara a cota com a integral deslocada Li(x) = li(x) − li(2)
-  como **OBSERVAÇÃO EMPÍRICA** nos pontos avaliados. **TEOREMA (Littlewood).** A diferença
-  entre π(x) e li(x) muda de sinal infinitas vezes.
+  **CONJECTURA**, |π(x) − li(x)| < √x·ln x/(8π) para x ≥ 2 657. No painel (d), a linha
+  pontilhada representa essa cota para a integral usual li(x). A curva azul mostra
+  |Li(x) − π(x)|, com Li(x) = li(x) − li(2). A comparação entre as curvas é uma
+  **OBSERVAÇÃO EMPÍRICA** nos pontos do intervalo calculado. **TEOREMA (Littlewood).**
+  A diferença entre π(x) e li(x) muda de sinal infinitas vezes.
 - **Resposta à pergunta do projeto.** Não existe probabilidade uniforme sobre os números
   naturais (não há medida de probabilidade σ-aditiva que dê o mesmo peso a todos). Em vez
   disso estudam-se os limites de P_N: aqui P_N tende a 0, decaindo como 1/ln N.
@@ -117,6 +120,9 @@ de baixo supõe que **todas** as retiradas anteriores foram primos; a de cima, q
 - **Limite.** Tudo até 10⁷; nada é provado para x maior por estes dados.
 
 ### 2.5 `estrutura_primos.png`
+
+[Figura de estrutura revisada (PNG)](figuras/estrutura_primos.png) ·
+[Versão em PDF](figuras/estrutura_primos.pdf)
 
 | grandeza (primos até 10⁷) | valor |
 |---|---|
@@ -133,18 +139,22 @@ de baixo supõe que **todas** as retiradas anteriores foram primos; a de cima, q
 | primeira inversão de Chebyshev (mod 4) | p = 26 861 |
 | π(x; 4, 3) − π(x; 4, 1) em 10⁷ | 218 |
 
-- **(a) Lacunas.** **TEOREMA:** a lacuna média até x é x/π(x) ~ ln x. **heurística (Cramér):**
-  g/ln p seguiria uma exponencial de média 1. **OBSERVAÇÃO EMPÍRICA:** a média é 1,0005, mas o
+- **(a) Lacunas.** Para $x \ge 3$, a média exata das lacunas acumuladas até $x$ é
+  $\frac{p_{\pi(x)} - 2}{\pi(x) - 1}$, com $p_{\pi(x)}$ o maior primo $\le x$. A soma
+  das lacunas consecutivas é telescópica. Pelo **TEOREMA dos números primos**, essa média
+  é assintótica a $\ln x$ quando $x \to \infty$. **heurística (Cramér):** g/ln p seguiria
+  uma exponencial de média 1. **OBSERVAÇÃO EMPÍRICA:** a média é 1,0005, mas o
   desvio-padrão é 0,83, menor que 1: as lacunas reais são **mais regulares** que o modelo
   aleatório simples até 10⁷. O histograma é "dentado" porque as lacunas são inteiros pares.
 - **(b) Lacunas recordes.** **TEOREMA:** há lacunas arbitrariamente grandes. **CONJECTURA
   (Cramér):** limsup g/(ln p)² = 1. **OBSERVAÇÃO:** as razões dos recordes com p ≥ 1000 ficam
   abaixo de 0,71. **CONJECTURA:** infinitos primos gêmeos (e a fórmula de Hardy-Littlewood
   acima); não se sabe sequer se há infinitos.
-- **(c) Resíduos.** **TEOREMA (Dirichlet):** cada classe coprima com m contém infinitos primos.
-  **TEOREMA (números primos em progressões):** para m fixo, a proporção de primos em cada
-  classe coprima tende a 1/φ(m). **OBSERVAÇÃO EMPÍRICA:** até 10⁷, o desvio máximo foi menor
-  que 0,11 % nos módulos avaliados.
+- **(c) Resíduos.** O **teorema de Dirichlet** garante infinitos primos em cada classe
+  $a$ módulo $m$ com $\gcd(a,m)=1$. Para $m$ fixo, a proporção limite $1/\varphi(m)$ dos
+  primos nessa classe vem do **teorema dos números primos em progressões aritméticas**:
+  $\pi(x;m,a)/\pi(x) \to 1/\varphi(m)$ quando $x \to \infty$.
+  **OBSERVAÇÃO EMPÍRICA.** Até 10⁷, o desvio máximo foi menor que 0,11 % nos módulos avaliados.
 - **(d) Viés de Chebyshev.** **OBSERVAÇÃO:** há mais primos 4k+3 que 4k+1 em 99,95 % dos primos
   ímpares até 10⁷. **TEOREMA (Littlewood):** a diferença muda de sinal infinitas vezes; a
   primeira inversão é em 26 861 (Leech, 1957). **TEOREMA CONDICIONAL** (Rubinstein e Sarnak,

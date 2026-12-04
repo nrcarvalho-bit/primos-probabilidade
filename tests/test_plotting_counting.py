@@ -31,7 +31,9 @@ def test_scales_and_titles(summary: CountingSummary) -> None:
     assert (b.get_xscale(), b.get_yscale()) == ("log", "linear")
     assert (c.get_xscale(), c.get_yscale()) == ("log", "log")
     assert (d.get_xscale(), d.get_yscale()) == ("log", "log")
-    assert "Riemann" in d.get_legend().get_texts()[1].get_text()
+    empirical, bound = (label.get_text() for label in d.get_legend().get_texts())
+    assert "Li(x) = li(x) − li(2)" in empirical
+    assert "Schoenfeld para li(x) usual" in bound and "Riemann" in bound
     plt.close(fig)
 
 

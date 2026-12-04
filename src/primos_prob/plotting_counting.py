@@ -66,7 +66,7 @@ def plot_prime_counting(summary: CountingSummary) -> tuple[Figure, tuple[Axes, A
         np.abs(summary.li_minus_pi[big]),
         color=BLUE,
         lw=2,
-        label="OBSERVAÇÃO EMPÍRICA: |Li(x) − π(x)|",
+        label="Erro empírico |Li(x) − π(x)|\nLi(x) = li(x) − li(2)",
     )
     ax_d.loglog(
         xb,
@@ -74,7 +74,7 @@ def plot_prime_counting(summary: CountingSummary) -> tuple[Figure, tuple[Axes, A
         color=GRAY,
         ls=":",
         lw=2,
-        label="Cota para li(x) usual sob a hipótese de Riemann",
+        label="Cota de Schoenfeld para li(x) usual\n(sob a hipótese de Riemann)",
     )
     ax_d.set(title="(d) Erro absoluto de Li(x)", xlabel="x", ylabel="erro absoluto")
     ax_d.legend()

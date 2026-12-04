@@ -35,17 +35,26 @@ def plot_prime_structure(data: StructureData) -> tuple[Figure, tuple[Axes, Axes,
     ax_a, ax_b, ax_c, ax_d = axes.ravel()
 
     top = float(np.ceil(np.percentile(data.normalized, 99.9)))
+    excluded = np.count_nonzero(data.normalized > top)
+    excluded_count = f"{excluded:,}".replace(",", ".")
+    excluded_percentage = f"{100 * excluded / data.normalized.size:.3f}".replace(".", ",")
+    observations = "observação" if excluded == 1 else "observações"
     ax_a.hist(
         data.normalized,
         bins=np.linspace(0, top, 30),
         density=True,
         color=BLUE,
         alpha=0.6,
-        label="lacunas normalizadas (p ≥ 1000)",
+        label=(
+            f"lacunas normalizadas (p ≥ 1000)\ncorte em g/ln p ≤ {top:g}\n"
+            f"{excluded_count} {observations} ({excluded_percentage}%) fora do eixo\n"
+            "média e desvio-padrão calculados\nsobre o conjunto completo"
+        ),
     )
     t = np.linspace(0, top, 300)
     ax_a.plot(t, np.exp(-t), color=ORANGE, ls="--", lw=2, label="exp(−t): heurística de Cramér")
     ax_a.set(title="(a) Lacunas g / ln p", xlabel="g / ln p", ylabel="densidade")
+    ax_a.set_xlim(0, top)
     ax_a.legend()
 
     gap, start = data.record_gap, data.record_start
@@ -81,6 +90,21 @@ def plot_prime_structure(data: StructureData) -> tuple[Figure, tuple[Axes, Axes,
 
     ax_d.semilogx(data.walk_x, data.walk_d, color=BLACK, lw=1.6)
     ax_d.axhline(0, color=ORANGE, ls="--", lw=1.5, label="empate entre as classes 1 e 3 (mod 4)")
+    negative = data.walk_d < 0
+    if negative.any():
+        index = np.argmax(negative)
+        x, difference = data.walk_x[index], data.walk_d[index]
+        ax_d.plot(x, difference, marker="o", color=BLUE, zorder=4)
+        formatted_x = f"{x:,}".replace(",", ".")
+        ax_d.annotate(
+            f"primeira inversão: D({formatted_x}) = {difference}",
+            xy=(x, difference),
+            xytext=(0.04, 0.24),
+            textcoords="axes fraction",
+            color=BLUE,
+            fontsize=9,
+            arrowprops={"arrowstyle": "->", "color": BLUE},
+        )
     ax_d.set(title="(d) Viés de Chebyshev", xlabel="x", ylabel="π(x; 4, 3) − π(x; 4, 1)")
     ax_d.legend()
 

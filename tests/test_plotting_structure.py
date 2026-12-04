@@ -56,3 +56,34 @@ def test_rejects_empty_or_inconsistent_data(data: StructureData) -> None:
         plot_prime_structure(data._replace(normalized=np.array([])))
     with pytest.raises(ValueError):
         plot_prime_structure(data._replace(moduli=(3, 4)))
+
+
+def test_chebyshev_panel_marks_first_reversal(data: StructureData) -> None:
+    fig, (_, _, _, axis) = plot_prime_structure(data)
+    try:
+        walk = axis.get_lines()[0]
+        assert (26_861, -1) in zip(walk.get_xdata(), walk.get_ydata(), strict=True)
+        assert any(
+            line.get_marker() == "o"
+            and list(zip(line.get_xdata(), line.get_ydata(), strict=True)) == [(26_861, -1)]
+            for line in axis.get_lines()
+        )
+        assert any(
+            label.get_text() == "primeira inversão: D(26.861) = -1" and label.xy == (26_861, -1)
+            for label in axis.texts
+        )
+    finally:
+        plt.close(fig)
+
+
+def test_histogram_legend_discloses_cutoff_and_full_statistics(data: StructureData) -> None:
+    normalized = np.r_[np.full(2998, 2.0), 9.0, 10.0]
+    fig, (axis, _, _, _) = plot_prime_structure(data._replace(normalized=normalized))
+    try:
+        label = " ".join(axis.get_legend().get_texts()[0].get_text().splitlines())
+        assert axis.get_xlim() == (0, 2)
+        assert "corte em g/ln p ≤ 2" in label
+        assert "2 observações (0,067%) fora do eixo" in label
+        assert "média e desvio-padrão calculados sobre o conjunto completo" in label
+    finally:
+        plt.close(fig)
