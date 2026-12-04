@@ -88,6 +88,8 @@ de baixo supõe que **todas** as retiradas anteriores foram primos; a de cima, q
 
 ### 2.4 `contagem_primos.png`
 
+[Figura de contagem revisada (PNG)](figuras/contagem_primos.png)
+
 | x | π(x) | P_N = π(N)/N (%) | 1/ln N (%) | erro de x/ln x | erro de Li(x) |
 |---:|---:|---:|---:|---:|---:|
 | 10 | 4 | 40,00 | 43,43 | +8,57 % | +28,01 % |
@@ -105,10 +107,11 @@ de baixo supõe que **todas** as retiradas anteriores foram primos; a de cima, q
   Entre 2 657 e 10⁷ vale Li(x) > π(x) em todos os pontos testados, e |Li − π| fica abaixo de
   √x·ln x/(8π). Em 10⁷, Li − π = 338.
 - **TEOREMA condicional (Schoenfeld, 1976).** Sob a hipótese de Riemann, que segue como
-  **CONJECTURA**, |π(x) − li(x)| < √x·ln x/(8π) para x ≥ 2 657. A cota usa a integral
-  usual li(x). O gráfico compara a cota com a integral deslocada Li(x) = li(x) − li(2)
-  como **OBSERVAÇÃO EMPÍRICA** nos pontos avaliados. **TEOREMA (Littlewood).** A diferença
-  entre π(x) e li(x) muda de sinal infinitas vezes.
+  **CONJECTURA**, |π(x) − li(x)| < √x·ln x/(8π) para x ≥ 2 657. No painel (d), a linha
+  pontilhada representa essa cota para a integral usual li(x). A curva azul mostra
+  |Li(x) − π(x)|, com Li(x) = li(x) − li(2). A comparação entre as curvas é uma
+  **OBSERVAÇÃO EMPÍRICA** nos pontos do intervalo calculado. **TEOREMA (Littlewood).**
+  A diferença entre π(x) e li(x) muda de sinal infinitas vezes.
 - **Resposta à pergunta do projeto.** Não existe probabilidade uniforme sobre os números
   naturais (não há medida de probabilidade σ-aditiva que dê o mesmo peso a todos). Em vez
   disso estudam-se os limites de P_N: aqui P_N tende a 0, decaindo como 1/ln N.
