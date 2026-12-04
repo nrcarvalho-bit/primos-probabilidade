@@ -36,10 +36,13 @@ Parâmetros de `config/default.yaml`: $n = 10$ sorteios, $100\,000$ simulações
 
 - Média: teórica $nK/N = 2{,}4752$; simulada $2{,}4822$.
 - Aderência (qui-quadrado, com categorias agrupadas para esperado $\ge 5$): estatística $4{,}689$,
-  $8$ graus de liberdade, $p = 0{,}7902$. **Os dados simulados são compatíveis com a lei teórica**
-  (isso não prova a teoria; apenas não há evidência contra ela nesta amostra).
+  $8$ graus de liberdade, $p = 0{,}7902$. **As frequências simuladas foram compatíveis
+  com a distribuição hipergeométrica.**
+  A fórmula vem da contagem combinatória. A simulação confere a implementação e ilustra
+  a variação amostral.
 - Sortear 10 primos em 10 tentativas tem probabilidade $1{,}70 \times 10^{-7}$ (cerca de 1 em
-  5,9 milhões); por isso a simulação não os observa.
+  5,9 milhões). Sob o modelo, a chance de observar zero casos nas 100 mil repetições
+  independentes era de **98,31%**.
 
 ![Probabilidade teórica e simulada](reports/figures/pmf_comparison.png)
 
