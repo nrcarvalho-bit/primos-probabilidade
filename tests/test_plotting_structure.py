@@ -74,3 +74,16 @@ def test_chebyshev_panel_marks_first_reversal(data: StructureData) -> None:
         )
     finally:
         plt.close(fig)
+
+
+def test_histogram_legend_discloses_cutoff_and_full_statistics(data: StructureData) -> None:
+    normalized = np.r_[np.full(2998, 2.0), 9.0, 10.0]
+    fig, (axis, _, _, _) = plot_prime_structure(data._replace(normalized=normalized))
+    try:
+        label = " ".join(axis.get_legend().get_texts()[0].get_text().splitlines())
+        assert axis.get_xlim() == (0, 2)
+        assert "corte em g/ln p ≤ 2" in label
+        assert "2 observações (0,067%) fora do eixo" in label
+        assert "média e desvio-padrão calculados sobre o conjunto completo" in label
+    finally:
+        plt.close(fig)

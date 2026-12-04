@@ -35,17 +35,26 @@ def plot_prime_structure(data: StructureData) -> tuple[Figure, tuple[Axes, Axes,
     ax_a, ax_b, ax_c, ax_d = axes.ravel()
 
     top = float(np.ceil(np.percentile(data.normalized, 99.9)))
+    excluded = np.count_nonzero(data.normalized > top)
+    excluded_count = f"{excluded:,}".replace(",", ".")
+    excluded_percentage = f"{100 * excluded / data.normalized.size:.3f}".replace(".", ",")
+    observations = "observação" if excluded == 1 else "observações"
     ax_a.hist(
         data.normalized,
         bins=np.linspace(0, top, 30),
         density=True,
         color=BLUE,
         alpha=0.6,
-        label="lacunas normalizadas (p ≥ 1000)",
+        label=(
+            f"lacunas normalizadas (p ≥ 1000)\ncorte em g/ln p ≤ {top:g}\n"
+            f"{excluded_count} {observations} ({excluded_percentage}%) fora do eixo\n"
+            "média e desvio-padrão calculados\nsobre o conjunto completo"
+        ),
     )
     t = np.linspace(0, top, 300)
     ax_a.plot(t, np.exp(-t), color=ORANGE, ls="--", lw=2, label="exp(−t): heurística de Cramér")
     ax_a.set(title="(a) Lacunas g / ln p", xlabel="g / ln p", ylabel="densidade")
+    ax_a.set_xlim(0, top)
     ax_a.legend()
 
     gap, start = data.record_gap, data.record_start
