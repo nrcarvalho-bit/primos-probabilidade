@@ -96,3 +96,22 @@ def test_argument_value_errors(n_total: int, n_primes: int, n_examples: int) -> 
 def test_argument_type_errors(bad: object) -> None:
     with pytest.raises(TypeError):
         plot_path_summary(_paths(n_paths=50), N, K, bad)  # type: ignore[arg-type]
+
+
+def test_rejecting_out_of_support_path_does_not_open_figure() -> None:
+    existing = set(plt.get_fignums())
+    paths = np.array([[0.5, 3 / 11], [0.5, 3 / 11]])
+    with pytest.raises(ValueError, match="suporte"):
+        plot_path_summary(paths, 12, 6, n_examples=0)
+    assert set(plt.get_fignums()) == existing
+
+
+def test_late_round_limits_are_probabilities() -> None:
+    paths = simulate_conditional_paths(
+        np.arange(6), np.array([2, 3, 5]), 6, 10, np.random.default_rng(17)
+    )
+    fig, (ax, _) = plot_path_summary(paths, 6, 3, n_examples=0)
+    try:
+        assert all(np.max(line.get_ydata()) <= 100 for line in ax.get_lines())
+    finally:
+        plt.close(fig)

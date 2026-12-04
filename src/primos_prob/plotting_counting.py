@@ -7,9 +7,8 @@ import numpy as np
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 
+from primos_prob._plotting_style import BLACK, BLUE, GRAY, ORANGE
 from primos_prob.prime_counting import SCHOENFELD_MIN_X, CountingSummary, schoenfeld_bound
-
-_BLACK, _BLUE, _ORANGE, _GRAY = "black", "#0072B2", "#D55E00", "0.45"
 
 
 def plot_prime_counting(summary: CountingSummary) -> tuple[Figure, tuple[Axes, Axes, Axes, Axes]]:
@@ -23,6 +22,9 @@ def plot_prime_counting(summary: CountingSummary) -> tuple[Figure, tuple[Axes, A
     Pós-condições:
         Devolve ``(fig, (ax_a, ax_b, ax_c, ax_d))``; nada é exibido nem salvo. Eixos em escala
         logarítmica em x; a proporção do painel (b) é exibida em %.
+
+    A curva de Schoenfeld refere-se a li(x) usual. A comparação com Li(x),
+    integral deslocada, é uma OBSERVAÇÃO EMPÍRICA nos pontos do gráfico.
 
     Invariantes: ``summary`` não é alterado; fundo da figura branco.
 
@@ -38,29 +40,42 @@ def plot_prime_counting(summary: CountingSummary) -> tuple[Figure, tuple[Axes, A
     fig, axes = plt.subplots(2, 2, figsize=(13, 9), facecolor="white")
     ax_a, ax_b, ax_c, ax_d = axes.ravel()
 
-    ax_a.loglog(x, summary.pi, color=_BLACK, lw=2.2, label="π(x) (exato)")
-    ax_a.loglog(x, summary.x_over_log, color=_ORANGE, ls="--", label="x / ln x")
-    ax_a.loglog(x, summary.li, color=_BLUE, ls="-.", label="Li(x)")
+    ax_a.loglog(x, summary.pi, color=BLACK, lw=2.2, label="π(x) (exato)")
+    ax_a.loglog(x, summary.x_over_log, color=ORANGE, ls="--", label="x / ln x")
+    ax_a.loglog(x, summary.li, color=BLUE, ls="-.", label="Li(x)")
     ax_a.set(title="(a) Quantos primos há até x", xlabel="x", ylabel="número de primos")
     ax_a.legend()
 
-    ax_b.semilogx(x, 100 * summary.density, color=_BLACK, lw=2.2, label="P_N = π(N)/N")
-    ax_b.semilogx(x, 100 * summary.inverse_log, color=_ORANGE, ls="--", label="1 / ln N")
-    ax_b.semilogx(x, 100 * summary.li / x, color=_BLUE, ls="-.", label="Li(N) / N")
+    ax_b.semilogx(x, 100 * summary.density, color=BLACK, lw=2.2, label="P_N = π(N)/N")
+    ax_b.semilogx(x, 100 * summary.inverse_log, color=ORANGE, ls="--", label="1 / ln N")
+    ax_b.semilogx(x, 100 * summary.li / x, color=BLUE, ls="-.", label="Li(N) / N")
     ax_b.set(title="(b) Proporção de primos em {1, …, N}", xlabel="N", ylabel="proporção (%)")
     ax_b.set_ylim(bottom=0)
     ax_b.legend()
 
-    ax_c.loglog(x, np.abs(summary.rel_err_x_over_log) * 100, color=_ORANGE, ls="--",
-                label="|x/ln x − π| / π")
-    ax_c.loglog(x, np.abs(summary.rel_err_li) * 100, color=_BLUE, ls="-.", label="|Li − π| / π")
+    ax_c.loglog(
+        x, np.abs(summary.rel_err_x_over_log) * 100, color=ORANGE, ls="--", label="|x/ln x − π| / π"
+    )
+    ax_c.loglog(x, np.abs(summary.rel_err_li) * 100, color=BLUE, ls="-.", label="|Li − π| / π")
     ax_c.set(title="(c) Erro relativo das aproximações", xlabel="x", ylabel="erro relativo (%)")
     ax_c.legend()
 
     xb = x[big]
-    ax_d.loglog(xb, np.abs(summary.li_minus_pi[big]), color=_BLUE, lw=2, label="|Li(x) − π(x)|")
-    ax_d.loglog(xb, schoenfeld_bound(xb), color=_GRAY, ls=":", lw=2,
-                label="√x ln x / (8π)  (cota sob a hipótese de Riemann)")
+    ax_d.loglog(
+        xb,
+        np.abs(summary.li_minus_pi[big]),
+        color=BLUE,
+        lw=2,
+        label="OBSERVAÇÃO EMPÍRICA: |Li(x) − π(x)|",
+    )
+    ax_d.loglog(
+        xb,
+        schoenfeld_bound(xb),
+        color=GRAY,
+        ls=":",
+        lw=2,
+        label="Cota para li(x) usual sob a hipótese de Riemann",
+    )
     ax_d.set(title="(d) Erro absoluto de Li(x)", xlabel="x", ylabel="erro absoluto")
     ax_d.legend()
 

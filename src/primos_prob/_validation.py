@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from numbers import Integral
+from numbers import Integral, Real
+
+import numpy as np
 
 
 def require_int(value: object, name: str) -> int:
@@ -68,3 +70,57 @@ def require_int_in_range(
             f"O parâmetro '{name}' deve ser menor ou igual a {max_value}, recebido {val}."
         )
     return val
+
+
+def require_real_array(values: object, name: str) -> np.ndarray:
+    """Valida escalares ou arranjos reais finitos e retorna um array float64 de mesma forma.
+
+    A forma pode ser escalar. Argumentos booleanos, textuais ou complexos causam TypeError.
+    Valores não finitos, não representáveis em float64 ou de forma irregular causam ValueError.
+    As entradas não são modificadas. A conversão final pode arredondar valores reais.
+    """
+    array = values if isinstance(values, np.ndarray) else np.asarray(values, dtype=object)
+    if array.dtype.kind == "O":
+        if any(isinstance(value, bool) or not isinstance(value, Real) for value in array.flat):
+            raise TypeError(f"{name} deve conter apenas números reais")
+    elif array.dtype.kind not in "iuf":
+        raise TypeError(f"{name} deve conter apenas números reais")
+    try:
+        with np.errstate(over="ignore"):
+            result = array.astype(np.float64, copy=False)
+    except OverflowError as error:
+        raise ValueError(f"{name} excede o intervalo de float64") from error
+    if not np.all(np.isfinite(result)):
+        raise ValueError(f"{name} deve conter apenas valores finitos em float64")
+    return result
+
+
+def require_integer_vector(values: object, name: str) -> np.ndarray:
+    """Retorna vetor 1D de inteiros exatos, sem normalizar por ponto flutuante.
+
+    Aceita vetores vazios. Formas diferentes de 1D causam ValueError e elementos que
+    não sejam inteiros causam TypeError. O argumento original não é alterado.
+    """
+    array = values if isinstance(values, np.ndarray) else np.asarray(values, dtype=object)
+    if array.ndim != 1:
+        raise ValueError(f"{name} deve ser um vetor 1D")
+    if not array.size:
+        return np.empty(0, dtype=np.int64)
+    if array.dtype.kind in "iu":
+        return array
+    if array.dtype.kind == "O":
+        return np.array([require_int(value, name) for value in array], dtype=object)
+    raise TypeError(f"{name} deve conter apenas inteiros")
+
+
+def require_generator(rng: object) -> None:
+    """Exige um Generator NumPy sem modificá-lo."""
+    if not isinstance(rng, np.random.Generator):
+        raise TypeError(f"rng deve ser numpy.random.Generator, recebido {type(rng).__name__}")
+
+
+def require_real(value: object, name: str) -> float:
+    """Retorna um escalar real finito em float64, com o arredondamento dessa precisão."""
+    if isinstance(value, bool) or not isinstance(value, Real):
+        raise TypeError(f"{name} deve ser um número real, recebido {type(value).__name__}")
+    return float(require_real_array(value, name))

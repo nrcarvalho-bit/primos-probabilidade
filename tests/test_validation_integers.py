@@ -21,8 +21,21 @@ def test_integers_are_accepted_and_returned_as_python_int(value: object) -> None
 
 @pytest.mark.parametrize(
     "value",
-    [True, False, np.True_, 1.0, np.float64(1.0), np.float32(1.0), "7", None, 1 + 0j,
-     Fraction(3, 1), Decimal(3), [1], (1,)],
+    [
+        True,
+        False,
+        np.True_,
+        1.0,
+        np.float64(1.0),
+        np.float32(1.0),
+        "7",
+        None,
+        1 + 0j,
+        Fraction(3, 1),
+        Decimal(3),
+        [1],
+        (1,),
+    ],
 )
 def test_non_integers_and_booleans_are_rejected(value: object) -> None:
     with pytest.raises(TypeError, match="'x'"):

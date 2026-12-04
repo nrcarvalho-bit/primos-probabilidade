@@ -31,8 +31,13 @@ def test_panels_show_the_expected_content(data: StructureData) -> None:
 
 def test_panel_c_is_in_percent(data: StructureData) -> None:
     fig, (_, _, c, _) = plot_prime_structure(data)
-    plotted = np.concatenate([ln.get_ydata() for ln in c.get_lines() if len(ln.get_xdata()) > 1
-                              and ln.get_marker() == "o"])
+    plotted = np.concatenate(
+        [
+            ln.get_ydata()
+            for ln in c.get_lines()
+            if len(ln.get_xdata()) > 1 and ln.get_marker() == "o"
+        ]
+    )
     expected = 100 * np.concatenate(data.residue_deviation)
     assert np.allclose(np.sort(plotted), np.sort(expected))
     plt.close(fig)

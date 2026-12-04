@@ -21,10 +21,54 @@ from primos_prob.prime_structure import (
 )
 
 # Lacunas recordes até 10^7 (OEIS A005250) e primos onde começam (OEIS A002386).
-RECORD_GAPS = [1, 2, 4, 6, 8, 14, 18, 20, 22, 34, 36, 44, 52, 72, 86, 96, 112, 114, 118, 132,
-               148, 154]
-RECORD_STARTS = [2, 3, 7, 23, 89, 113, 523, 887, 1129, 1327, 9551, 15683, 19609, 31397, 155921,
-                 360653, 370261, 492113, 1349533, 1357201, 2010733, 4652353]
+RECORD_GAPS = [
+    1,
+    2,
+    4,
+    6,
+    8,
+    14,
+    18,
+    20,
+    22,
+    34,
+    36,
+    44,
+    52,
+    72,
+    86,
+    96,
+    112,
+    114,
+    118,
+    132,
+    148,
+    154,
+]
+RECORD_STARTS = [
+    2,
+    3,
+    7,
+    23,
+    89,
+    113,
+    523,
+    887,
+    1129,
+    1327,
+    9551,
+    15683,
+    19609,
+    31397,
+    155921,
+    360653,
+    370261,
+    492113,
+    1349533,
+    1357201,
+    2010733,
+    4652353,
+]
 # Pares de primos gêmeos até 10^k (OEIS A007508).
 TWIN_PAIRS = {10**3: 35, 10**4: 205, 10**5: 1224, 10**6: 8169, 10**7: 58980}
 
@@ -69,8 +113,14 @@ def test_gaps_are_even_after_the_first_and_obey_bertrand(primes_1e7: np.ndarray)
 
 @pytest.mark.parametrize(
     "bad",
-    [np.array([2]), np.array([3, 3, 5]), np.array([5, 3]), np.array([1, 2, 3]),
-     np.array([2.0, 3.0]), np.zeros((2, 2), dtype=int)],
+    [
+        np.array([2]),
+        np.array([3, 3, 5]),
+        np.array([5, 3]),
+        np.array([1, 2, 3]),
+        np.array([2.0, 3.0]),
+        np.zeros((2, 2), dtype=int),
+    ],
 )
 def test_prime_functions_reject_invalid_primes(bad: np.ndarray) -> None:
     with pytest.raises(ValueError):
@@ -136,8 +186,12 @@ def test_cramer_ratio_below_one_for_observed_records(primes_1e7: np.ndarray) -> 
 
 @pytest.mark.parametrize(
     "gap, start",
-    [(np.array([0]), np.array([5])), (np.array([3]), np.array([1])),
-     (np.array([3, 4]), np.array([5])), (np.array([]), np.array([]))],
+    [
+        (np.array([0]), np.array([5])),
+        (np.array([3]), np.array([1])),
+        (np.array([3, 4]), np.array([5])),
+        (np.array([]), np.array([])),
+    ],
 )
 def test_cramer_ratio_rejects_invalid_input(gap: np.ndarray, start: np.ndarray) -> None:
     with pytest.raises(ValueError):
@@ -209,8 +263,9 @@ def test_class_relative_deviation_properties() -> None:
     assert dev.mean() == pytest.approx(0.0, abs=1e-15)
 
 
-@pytest.mark.parametrize("bad", [np.array([]), np.array([0, 0]), np.array([-1, 5]),
-                                 np.ones((2, 2))])
+@pytest.mark.parametrize(
+    "bad", [np.array([]), np.array([0, 0]), np.array([-1, 5]), np.ones((2, 2))]
+)
 def test_class_relative_deviation_rejects_invalid_counts(bad: np.ndarray) -> None:
     with pytest.raises(ValueError):
         class_relative_deviation(bad)
@@ -268,3 +323,13 @@ def test_structure_data_defaults_and_errors() -> None:
         structure_data(p, moduli=())
     with pytest.raises(ValueError):
         structure_data(p, n_max=100)
+
+
+def test_prime_gaps_rejects_unsigned_values_outside_int64() -> None:
+    with pytest.raises(ValueError, match="int64"):
+        prime_gaps(np.array([2, 2**63 + 1], dtype=np.uint64))
+
+
+def test_prime_gaps_rejects_decreasing_unsigned_values() -> None:
+    with pytest.raises(ValueError, match="crescente"):
+        prime_gaps(np.array([5, 3], dtype=np.uint64))

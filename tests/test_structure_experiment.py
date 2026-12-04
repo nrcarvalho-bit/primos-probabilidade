@@ -69,20 +69,24 @@ def test_config_object_validates_on_creation(n_max: int, n_walk: int) -> None:
 
 def test_run_writes_outputs_and_manifest(tmp_path: Path) -> None:
     config_path = _write_config(tmp_path)
-    result = run_structure_experiment(load_structure_config(config_path), config_path,
-                                      tmp_path / "out", tmp_path)
+    result = run_structure_experiment(
+        load_structure_config(config_path), config_path, tmp_path / "out", tmp_path
+    )
     assert result.table_path.is_file() and result.figure_path.is_file()
     manifest = yaml.safe_load(result.manifest_path.read_text(encoding="utf-8"))
     assert manifest["config"]["values"] == {"n_max": 50_000, "n_walk_points": 40}
     assert manifest["results"] == result.summary
     assert {o["path"] for o in manifest["outputs"]} == {
-        "out/tabela_residuos.csv", "out/figures/estrutura_primos.png"}
+        "out/tabela_residuos.csv",
+        "out/figures/estrutura_primos.png",
+    }
 
 
 def test_summary_has_known_values_and_simple_types(tmp_path: Path) -> None:
     config_path = _write_config(tmp_path, n_max=100_000)
-    s = run_structure_experiment(load_structure_config(config_path), config_path,
-                                 tmp_path / "o", tmp_path).summary
+    s = run_structure_experiment(
+        load_structure_config(config_path), config_path, tmp_path / "o", tmp_path
+    ).summary
     assert s["n_primes"] == 9592 and s["largest_prime"] == 99_991
     assert s["twin_prime_pairs"] == 1224 and s["first_chebyshev_reversal"] == 26_861
     assert s["max_gap"] == 72 and s["n_record_gaps"] == 14
@@ -92,12 +96,17 @@ def test_summary_has_known_values_and_simple_types(tmp_path: Path) -> None:
 
 def test_residue_table_has_expected_rows(tmp_path: Path) -> None:
     config_path = _write_config(tmp_path)
-    table = run_structure_experiment(load_structure_config(config_path), config_path,
-                                     tmp_path / "o", tmp_path).table_path
+    table = run_structure_experiment(
+        load_structure_config(config_path), config_path, tmp_path / "o", tmp_path
+    ).table_path
     lines = table.read_text(encoding="utf-8").splitlines()
     assert lines[0] == "modulus,residue_class,relative_deviation"
-    assert [ln.split(",")[:2] for ln in lines[1:]][:4] == [["3", "1"], ["3", "2"], ["4", "1"],
-                                                           ["4", "3"]]
+    assert [ln.split(",")[:2] for ln in lines[1:]][:4] == [
+        ["3", "1"],
+        ["3", "2"],
+        ["4", "1"],
+        ["4", "3"],
+    ]
     assert len(lines) == 1 + 2 + 2 + 4 + 4
 
 
@@ -111,5 +120,6 @@ def test_same_config_gives_identical_table(tmp_path: Path) -> None:
 
 def test_missing_config_file_for_manifest(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError):
-        run_structure_experiment(StructureConfig(20_000, 10), tmp_path / "nao.yaml",
-                                 tmp_path / "o", tmp_path)
+        run_structure_experiment(
+            StructureConfig(20_000, 10), tmp_path / "nao.yaml", tmp_path / "o", tmp_path
+        )

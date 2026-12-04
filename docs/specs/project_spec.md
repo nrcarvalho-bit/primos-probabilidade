@@ -57,7 +57,7 @@ Cada afirmação teórica do projeto recebe um rótulo e uma verificação:
 | P_N = π(N)/N tende a 0, com taxa de ordem 1/ln N | Teorema (consequência do TNP) | Gráfico de P_N contra 1/ln N |
 | π(x) ~ x/ln x (Teorema dos Números Primos; Hadamard e de la Vallée Poussin, 1896) | Teorema | Tabela de π(N) / (N/ln N) |
 | π(x) ~ Li(x); erro de ordem √x ln x | Assintótica: teorema. Termo de erro: SOB a Hipótese de Riemann (não demonstrada) | Erro relativo contra Li(x) |
-| A média das lacunas perto de x é ~ ln x | Teorema (consequência do TNP) | Tabela de lacunas |
+| A média das lacunas consecutivas acumuladas até x é assintótica a ln x | Teorema (consequência do TNP) | Tabela de lacunas |
 | A distribuição das lacunas é aproximada pelo modelo de Cramér (1936) | Heurística, com falhas conhecidas (Maier, 1985; paridade) | Comparação reportando as discrepâncias |
 | Lacunas g_n = O((ln p_n)²) | Conjectura (Cramér) | Apenas observada, nunca afirmada |
 | Dirichlet (1837): infinitos primos em a mod m se mdc(a, m) = 1; π(x; m, a) ~ π(x)/φ(m) | Teorema | Frequência por classe contra 1/φ(m) |
@@ -75,11 +75,11 @@ Parâmetros do protótipo, lidos de `config/default.yaml` (outro arquivo pode se
 
 | Parâmetro | Tipo | Domínio | Padrão |
 |---|---|---|---|
-| `population.lower` | inteiro | menor que `upper` | 0 |
-| `population.upper` | inteiro | maior que `lower` | 100 |
+| `population.lower` | inteiro | entre 0 e `upper` | 0 |
+| `population.upper` | inteiro | maior ou igual a `lower` | 100 |
 | `experiment.n_draws` | inteiro | 1 a tamanho da população | 10 |
 | `experiment.n_simulations` | inteiro | maior ou igual a 1 | 100000 |
-| `experiment.seed` | inteiro | qualquer inteiro | 42 |
+| `experiment.seed` | inteiro | maior ou igual a 0 | 42 |
 
 Contagem (`config/counting.yaml`): `n_max` e `n_points`. Estrutura (`config/structure.yaml`):
 `n_max` e `n_walk_points`. Os módulos dos resíduos (3, 4, 8 e 10) estão fixos no código. O tamanho h
@@ -182,3 +182,18 @@ interface gráfica; criptografia; afirmar resultados novos de teoria dos número
 O modelo de Cramér é heurístico e falha em detalhes (paridade, primos gêmeos). Conjecturas
 são observadas, nunca afirmadas. O Monte Carlo tem erro de ordem 1/√M. O crivo é limitado
 pela memória disponível.
+
+## 12. Contratos da refatoração incremental
+
+| Responsabilidade | Pré-condição | Pós-condição e invariantes |
+|---|---|---|
+| Configuração | Campos inteiros, sem booleanos, nos domínios declarados. YAML com as seções e campos obrigatórios. | A construção direta e o carregamento aplicam o mesmo contrato. Inteiros NumPy mantêm o valor e são armazenados como `int` para serialização. Configurações permanecem imutáveis. |
+| Aproximações | Escalares ou vetores reais finitos no domínio de cada fórmula. | Formato preservado, cálculo em `float64` e entradas intactas. Texto, booleanos e complexos causam `TypeError`. Valores não representáveis ou fora do domínio causam `ValueError`. |
+| Amostragem | População unidimensional de inteiros distintos, conjunto de primos fornecido como subconjunto e `Generator` explícito. | Métodos preservam tipos e formas de saída. Nenhum dado de entrada é modificado e argumentos inválidos são rejeitados antes de consumir o gerador. O laço histórico mantém a sequência de referência. |
+| Análise de trajetórias | Matriz de probabilidades e parâmetros populacionais válidos. Contagens recuperadas da última rodada dentro do suporte hipergeométrico. | A análise prepara médias, quantis, limites e frequências. A renderização consome esses dados, retorna a figura e seus eixos e não executa simulação. |
+| Artefatos | Caminho de configuração existente antes da execução e diretório de saída gravável. | Nomes, esquema CSV e formato de manifesto preservados. Figuras pertencentes à execução são fechadas também em falhas de gravação. |
+| Regressão | Configurações padrão, dependências fixadas e referência histórica do protótipo. | Os três CSVs devem ser idênticos byte a byte e os hashes do manifesto devem descrever os arquivos gerados. |
+
+A comparação com a cota de Schoenfeld no gráfico usa a integral deslocada do projeto e é uma
+**OBSERVAÇÃO EMPÍRICA** nos pontos avaliados. O **TEOREMA** condicional à hipótese de Riemann
+usa a integral logarítmica convencional. A diferença de normalização é a constante `li(2)`.

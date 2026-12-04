@@ -29,10 +29,14 @@ def main(argv: list[str] | None = None) -> int:
 
     s = result.summary
     print(f"Configuração: {config}")
-    print(f"π({s['n_max']:,}) = {s['pi_at_n_max']:,};  P_N = {100 * s['density_at_n_max']:.4f} %;"
-          f"  1/ln N = {100 * s['inverse_log_at_n_max']:.4f} %")
-    print(f"Erro relativo em N: x/ln x = {100 * s['rel_err_x_over_log_at_n_max']:.3f} %;"
-          f"  Li = {100 * s['rel_err_li_at_n_max']:.4f} %")
+    print(
+        f"π({s['n_max']:,}) = {s['pi_at_n_max']:,};  P_N = {100 * s['density_at_n_max']:.4f} %;"
+        f"  1/ln N = {100 * s['inverse_log_at_n_max']:.4f} %"
+    )
+    print(
+        f"Erro relativo em N: x/ln x = {100 * s['rel_err_x_over_log_at_n_max']:.3f} %;"
+        f"  Li = {100 * s['rel_err_li_at_n_max']:.4f} %"
+    )
     for path in (result.table_path, result.figure_path, result.manifest_path):
         print(f"Gravado: {path}")
     return 0

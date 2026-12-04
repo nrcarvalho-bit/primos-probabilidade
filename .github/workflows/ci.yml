@@ -30,5 +30,7 @@ jobs:
           pip install -e . pytest ruff
       - name: Lint (ruff)
         run: ruff check .
+      - name: Formatação (ruff)
+        run: ruff format --check src scripts tests
       - name: Testes (pytest)
         run: pytest -q

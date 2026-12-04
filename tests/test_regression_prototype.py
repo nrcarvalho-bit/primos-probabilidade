@@ -61,9 +61,7 @@ def test_regression_prototype_01() -> None:
             f"esperado {expected_sim_count}, obtido {actual_sim_count}."
         )
 
-        actual_theo_prob = hypergeom_pmf(
-            k=k, N=pop_len, K=len(primes), n=n_draws
-        )
+        actual_theo_prob = hypergeom_pmf(k=k, N=pop_len, K=len(primes), n=n_draws)
         assert actual_theo_prob == pytest.approx(expected_theo_prob, rel=1e-12), (
             f"Divergência na probabilidade teórica para k={k}: "
             f"esperado {expected_theo_prob}, obtido {actual_theo_prob}."

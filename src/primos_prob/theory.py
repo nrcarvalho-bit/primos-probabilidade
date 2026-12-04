@@ -10,6 +10,11 @@ from primos_prob._validation import require_int, require_int_in_range
 def hypergeom_pmf(k: int, N: int, K: int, n: int) -> float:
     """Calcula a função de massa de probabilidade (PMF) da distribuição hipergeométrica.
 
+    TEOREMA: uma amostra uniforme sem reposição tem massa
+    C(K, k) C(N - K, n - k) / C(N, n). As combinações são inteiras exatas; a única
+    divisão produz float64 e massas muito pequenas podem arredondar para zero.
+    O custo aumenta com o número de fatores e o tamanho em bits das combinações.
+
     Pré-condições:
         k (int): Número de sucessos na amostra (0 <= k <= n).
         N (int): Tamanho total da população (N >= 0).
@@ -19,7 +24,7 @@ def hypergeom_pmf(k: int, N: int, K: int, n: int) -> float:
 
     Pós-condições:
         Retorna a probabilidade P(X = k) em [0, 1]. Se k estiver fora do suporte
-        (k > K ou n - k > N - K), retorna 0.0. A soma sobre k em 0..n é 1.0.
+        (k > K ou n - k > N - K), retorna 0.0. A soma é 1 a menos de arredondamento.
 
     Invariantes:
         Função pura (sem estado global nem I/O).
@@ -48,11 +53,9 @@ def hypergeom_pmf(k: int, N: int, K: int, n: int) -> float:
             f"O parâmetro 'k' deve estar no intervalo [0, n={val_n}], recebido {val_k}."
         )
 
+    if val_k > val_K or val_n - val_k > val_N - val_K:
+        return 0.0
     comb_total = math.comb(val_N, val_n)
-    if comb_total == 0:
-        raise ValueError(
-            f"Combinação total C(N, n) é zero com N={val_N} e n={val_n}."
-        )
 
     comb_success = math.comb(val_K, val_k)
     comb_failure = math.comb(val_N - val_K, val_n - val_k)
@@ -86,12 +89,11 @@ def hypergeom_mean(N: int, K: int, n: int) -> float:
     return float(val_n * val_K / val_N)
 
 
-def conditional_prime_probability(
-    N: int, K: int, n_drawn: int, primes_drawn: int
-) -> float:
+def conditional_prime_probability(N: int, K: int, n_drawn: int, primes_drawn: int) -> float:
     """Calcula a probabilidade condicional de sortear um número primo na próxima retirada.
 
-    Fórmula: (K - primes_drawn) / (N - n_drawn)
+    TEOREMA: em amostragem uniforme sem reposição, a massa condicional é
+    (K - primes_drawn) / (N - n_drawn), a razão entre sucessos e elementos restantes.
 
     Pré-condições:
         N (int): Tamanho total da população inicial (N >= 1).
@@ -132,4 +134,3 @@ def conditional_prime_probability(
         )
 
     return float((val_K - val_primes_drawn) / (val_N - val_n_drawn))
-

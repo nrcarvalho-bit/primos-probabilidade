@@ -3,8 +3,10 @@
 import json
 from pathlib import Path
 
+import matplotlib.pyplot as plt
 import pytest
 import yaml
+from matplotlib.figure import Figure
 
 from primos_prob.experiment import ExperimentConfig, load_config, run_experiment
 from primos_prob.manifest import file_sha256
@@ -108,7 +110,11 @@ def test_manifest_lists_outputs_with_correct_hashes(tmp_path: Path) -> None:
     result = _run(tmp_path)
     manifest = yaml.safe_load(result.manifest_path.read_text(encoding="utf-8"))
     assert manifest["config"]["values"] == {
-        "lower": 0, "upper": 100, "n_draws": 10, "n_simulations": 2000, "seed": 7,
+        "lower": 0,
+        "upper": 100,
+        "n_draws": 10,
+        "n_simulations": 2000,
+        "seed": 7,
     }
     listed = {entry["path"]: entry for entry in manifest["outputs"]}
     assert set(listed) == {
@@ -175,3 +181,47 @@ def test_run_rejects_population_without_both_kinds(tmp_path: Path, lower: int, u
     config_path = _write_config(tmp_path, VALID)
     with pytest.raises(ValueError):
         run_experiment(config, config_path, tmp_path / "out", tmp_path, n_paths=10)
+
+
+@pytest.mark.parametrize(
+    ("changes", "error", "field"),
+    [
+        ({"lower": -1}, ValueError, "population.lower"),
+        ({"upper": -1}, ValueError, "population.upper"),
+        ({"n_draws": 102}, ValueError, "experiment.n_draws"),
+        ({"n_simulations": 0}, ValueError, "experiment.n_simulations"),
+        ({"seed": True}, TypeError, "experiment.seed"),
+    ],
+)
+def test_config_constructor_enforces_contract(
+    changes: dict[str, int], error: type[Exception], field: str
+) -> None:
+    values = dict(lower=0, upper=100, n_draws=10, n_simulations=100, seed=1)
+    with pytest.raises(error, match=field):
+        ExperimentConfig(**(values | changes))
+
+
+def test_missing_config_leaves_output_uncreated(tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    with pytest.raises(FileNotFoundError):
+        run_experiment(SMALL, tmp_path / "missing.yaml", out, tmp_path)
+    assert not out.exists()
+
+
+def test_experiment_closes_figure_when_saving_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def fail_save(*args: object, **kwargs: object) -> None:
+        raise OSError("falha de gravação")
+
+    existing = set(plt.get_fignums())
+    monkeypatch.setattr(Figure, "savefig", fail_save)
+    with pytest.raises(OSError, match="falha de gravação"):
+        _run(tmp_path)
+    assert set(plt.get_fignums()) == existing
+
+
+def test_experiment_accepts_two_trajectories(tmp_path: Path) -> None:
+    config_path = _write_config(tmp_path, VALID)
+    result = run_experiment(SMALL, config_path, tmp_path / "out", tmp_path, n_paths=2)
+    assert result.summary["trajectories"]["n_paths"] == 2

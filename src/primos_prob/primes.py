@@ -53,4 +53,3 @@ def primes_up_to(n: int) -> np.ndarray:
     val = require_int_in_range(n, "n", min_value=0)
     prime_list = [x for x in range(2, val + 1) if is_prime(x)]
     return np.array(prime_list, dtype=np.int64)
-

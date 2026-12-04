@@ -132,8 +132,15 @@ def test_summary_does_not_modify_input() -> None:
 
 @pytest.mark.parametrize(
     "bad",
-    [np.zeros(5), np.zeros((0, 3)), np.zeros((3, 0)), np.full((3, 3), np.nan),
-     np.full((3, 3), 1.5), np.full((3, 3), -0.1), np.full((3, 3), 25.0)],
+    [
+        np.zeros(5),
+        np.zeros((0, 3)),
+        np.zeros((3, 0)),
+        np.full((3, 3), np.nan),
+        np.full((3, 3), 1.5),
+        np.full((3, 3), -0.1),
+        np.full((3, 3), 25.0),
+    ],
 )
 def test_summary_rejects_invalid_paths(bad: np.ndarray) -> None:
     with pytest.raises(ValueError):

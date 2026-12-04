@@ -12,7 +12,7 @@ from typing import NamedTuple
 import numpy as np
 from scipy.special import expi
 
-from primos_prob._validation import require_int_in_range
+from primos_prob._validation import require_int_in_range, require_real_array
 
 MAX_N = 100_000_000
 """Maior ``n_max`` aceito (o crivo usa ~1 byte por número e a contagem ~8 bytes)."""
@@ -35,6 +35,8 @@ def prime_sieve(n_max: int) -> np.ndarray:
     Invariantes:
         Função pura; mesma entrada, mesma saída.
 
+    Complexidade: O(n_max log log n_max) operações e O(n_max) bytes; índices inteiros exatos.
+
     Erros:
         TypeError: n_max não é inteiro. ValueError: n_max fora de [0, MAX_N].
     """
@@ -53,8 +55,8 @@ def prime_counting_array(n_max: int) -> np.ndarray:
     Pré-condições: as de :func:`prime_sieve`.
 
     Pós-condições:
-        Vetor int64 de comprimento n_max + 1, com pi[0] = pi[1] = 0, não decrescente e com
-        incrementos em {0, 1}; ``pi[n_max]`` é o total de primos até n_max.
+        Vetor int64 de comprimento n_max + 1, com zero nos índices 0 e 1 quando presentes.
+        Os incrementos são 0 ou 1 e pi[n_max] é o total de primos até n_max.
 
     Invariantes: função pura.
 
@@ -64,9 +66,7 @@ def prime_counting_array(n_max: int) -> np.ndarray:
 
 
 def _as_real_array(x: object, name: str, minimum: float) -> np.ndarray:
-    arr = np.asarray(x, dtype=float)
-    if not np.all(np.isfinite(arr)):
-        raise ValueError(f"{name} deve conter apenas valores finitos")
+    arr = require_real_array(x, name)
     if np.any(arr < minimum):
         raise ValueError(f"{name} deve ser maior ou igual a {minimum:g}")
     return arr
@@ -84,7 +84,9 @@ def log_integral(x: float | np.ndarray) -> float | np.ndarray:
     Pré-condições: x finito e >= 2 (escalar ou vetor).
     Pós-condições: ``float`` (escalar) ou vetor de mesma forma; Li(2) = 0; estritamente crescente.
     Invariantes: função pura.
-    Erros: ValueError se algum x for não finito ou menor que 2.
+    Precisão: tempo linear no número de entradas. A subtração em float64 perde precisão
+    relativa perto de 2, onde as parcelas quase coincidem.
+    Erros: TypeError para dados não reais; ValueError para dados não finitos ou x < 2.
     """
     arr = _as_real_array(x, "x", 2.0)
     result = expi(np.log(arr)) - _LI_OF_2
@@ -95,7 +97,8 @@ def x_over_log(x: float | np.ndarray) -> float | np.ndarray:
     """Aproximação clássica x / ln x.
 
     TEOREMA (Hadamard e de la Vallée Poussin, 1896): pi(x) / (x / ln x) -> 1. A convergência
-    é lenta: em x = 10^7 ainda vale pi(x) / (x / ln x) = 1,07 (7 % de diferença).
+    pode ser lenta.
+    OBSERVAÇÃO EMPÍRICA: em x = 10^7, pi(x) / (x / ln x) fica próximo de 1,07.
 
     Pré-condições: x finito e >= 2. Pós-condições: ``float`` ou vetor de mesma forma.
     Invariantes: função pura. Erros: ValueError se x for não finito ou menor que 2.
@@ -113,7 +116,8 @@ def inverse_log(x: float | np.ndarray) -> float | np.ndarray:
     cada n é primo ou não é.
     TEOREMA associado: P_N = pi(N) / N é assintótico a 1 / ln N.
 
-    Pré-condições: x finito e >= 2. Pós-condições: valores em (0, 1). Invariantes: função pura.
+    Pré-condições: x finito e >= 2. Pós-condições: valores em (0, 1 / ln 2].
+    Invariantes: função pura.
     Erros: ValueError se x for não finito ou menor que 2.
     """
     arr = _as_real_array(x, "x", 2.0)
@@ -140,17 +144,16 @@ def schoenfeld_bound(x: float | np.ndarray) -> float | np.ndarray:
 def log_spaced_points(n_max: int, n_points: int = 400) -> np.ndarray:
     """Inteiros distintos, espaçados em escala logarítmica, de 10 até ``n_max``.
 
-    Pré-condições: n_max >= 10; n_points >= 2 (inteiros, não ``bool``).
+    Pré-condições: 10 <= n_max <= 2**53; n_points >= 2 (inteiros, não ``bool``).
     Pós-condições: vetor int64 estritamente crescente, primeiro valor 10, último ``n_max``,
         com no máximo ``n_points`` elementos (repetições após o arredondamento são removidas).
     Invariantes: função pura. Erros: TypeError (não inteiro); ValueError (fora da faixa).
     """
-    top = require_int_in_range(n_max, "n_max", min_value=10)
+    top = require_int_in_range(n_max, "n_max", min_value=10, max_value=2**53)
     count = require_int_in_range(n_points, "n_points", min_value=2)
     grid = np.logspace(1.0, math.log10(top), count)
-    points = np.unique(np.rint(grid).astype(np.int64))
-    points[-1] = top
-    return points
+    grid[0], grid[-1] = 10, top
+    return np.unique(np.rint(np.minimum(grid, top)).astype(np.int64))
 
 
 class CountingSummary(NamedTuple):
@@ -174,8 +177,8 @@ def counting_summary(pi_values: np.ndarray, xs: np.ndarray) -> CountingSummary:
     """Compara pi(x) com x / ln x, 1 / ln x e Li(x) nos pontos ``xs``.
 
     Pré-condições:
-        pi_values: vetor 1D de inteiros que seja uma função de contagem válida (pi[0] = pi[1] = 0,
-            incrementos em {0, 1}), como devolvido por :func:`prime_counting_array`.
+        pi_values: vetor 1D de inteiros com pi[0] = pi[1] = 0, pi[2] = 1 e incrementos em {0, 1},
+            como devolvido por :func:`prime_counting_array`.
         xs: vetor 1D não vazio de inteiros com 2 <= x <= len(pi_values) - 1.
 
     Pós-condições:
@@ -192,7 +195,7 @@ def counting_summary(pi_values: np.ndarray, xs: np.ndarray) -> CountingSummary:
     if pi_arr.ndim != 1 or pi_arr.size < 3 or not np.issubdtype(pi_arr.dtype, np.integer):
         raise ValueError("pi_values deve ser um vetor 1D de inteiros com pelo menos 3 elementos")
     steps = np.diff(pi_arr)
-    if pi_arr[0] != 0 or pi_arr[1] != 0 or np.any((steps < 0) | (steps > 1)):
+    if tuple(pi_arr[:3]) != (0, 0, 1) or np.any((steps < 0) | (steps > 1)):
         raise ValueError("pi_values não é uma função de contagem de primos válida")
     x_arr = np.asarray(xs)
     if x_arr.ndim != 1 or x_arr.size == 0:

@@ -12,7 +12,12 @@ from typing import NamedTuple
 import numpy as np
 from scipy.integrate import quad
 
-from primos_prob._validation import require_int_in_range
+from primos_prob._validation import (
+    require_int_in_range,
+    require_integer_vector,
+    require_real,
+    require_real_array,
+)
 from primos_prob.prime_counting import MAX_N, log_spaced_points, prime_sieve
 
 TWIN_PRIME_CONSTANT = 0.6601618158468696
@@ -32,12 +37,17 @@ def prime_array(n_max: int) -> np.ndarray:
 
 
 def _require_primes(primes: np.ndarray, minimum_size: int = 2) -> np.ndarray:
-    arr = np.asarray(primes)
-    if arr.ndim != 1 or arr.size < minimum_size or not np.issubdtype(arr.dtype, np.integer):
-        raise ValueError(f"primes deve ser um vetor 1D de inteiros com >= {minimum_size} elementos")
-    if arr[0] < 2 or np.any(np.diff(arr) <= 0):
+    try:
+        arr = require_integer_vector(primes, "primes")
+    except TypeError as error:
+        raise ValueError("primes deve ser um vetor de inteiros") from error
+    if arr.size < minimum_size:
+        raise ValueError(f"primes deve conter ao menos {minimum_size} elementos")
+    if arr[0] < 2 or np.any(arr[1:] <= arr[:-1]):
         raise ValueError("primes deve ser estritamente crescente e começar em 2 ou mais")
-    return arr.astype(np.int64)
+    if int(arr[-1]) > np.iinfo(np.int64).max:
+        raise ValueError("primes excede o limite de int64")
+    return arr.astype(np.int64, copy=False)
 
 
 # ---------------------------------------------------------------- lacunas
@@ -106,8 +116,8 @@ def cramer_ratio(gap: np.ndarray, start: np.ndarray) -> np.ndarray:
     Pré-condições: vetores 1D de mesmo tamanho, ``gap`` >= 1 e ``start`` >= 2.
     Pós-condições: vetor float64 positivo de mesmo tamanho. Erros: ValueError.
     """
-    g = np.asarray(gap, dtype=float)
-    p = np.asarray(start, dtype=float)
+    g = require_real_array(gap, "gap")
+    p = require_real_array(start, "start")
     if g.ndim != 1 or g.shape != p.shape or g.size == 0 or np.any(g < 1) or np.any(p < 2):
         raise ValueError("gap e start devem ser vetores 1D não vazios, de mesmo tamanho, g >= 1")
     return g / np.log(p) ** 2
@@ -128,10 +138,12 @@ def twin_prime_estimate(x: float) -> float:
     CONJECTURA (Hardy-Littlewood, 1923): pi_2(x) ~ 2 C2 * integral de 2 a x de dt / (ln t)^2.
     Não demonstrada; nem se sabe se há infinitos primos gêmeos.
 
-    Pré-condições: x finito e >= 2. Pós-condições: float positivo. Erros: ValueError.
+    Pré-condições: x real finito e >= 2. Pós-condições: float não negativo, zero em x = 2.
+    Precisão: quadratura adaptativa em float64; tolerâncias são as da rotina scipy.integrate.quad.
+    Erros: TypeError para tipo inválido, ValueError para x não finito ou x < 2.
     """
-    value = float(x)
-    if not math.isfinite(value) or value < 2:
+    value = require_real(x, "x")
+    if value < 2:
         raise ValueError("x deve ser finito e >= 2")
     integral, _ = quad(lambda t: 1.0 / math.log(t) ** 2, 2.0, value, limit=500)
     return 2.0 * TWIN_PRIME_CONSTANT * integral
@@ -177,10 +189,11 @@ def class_relative_deviation(counts: np.ndarray) -> np.ndarray:
     Pré-condições: vetor 1D de inteiros >= 0 com média positiva. Pós-condições: vetor float64
     de mesmo tamanho cuja média é 0. Erros: ValueError.
     """
-    c = np.asarray(counts, dtype=float)
+    c = require_real_array(require_integer_vector(counts, "counts"), "counts")
     if c.ndim != 1 or c.size == 0 or np.any(c < 0) or c.mean() <= 0:
         raise ValueError("counts deve ser um vetor 1D não vazio, não negativo, com média > 0")
-    return (c - c.mean()) / c.mean()
+    mean = c.mean()
+    return (c - mean) / mean
 
 
 def chebyshev_walk(primes: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -200,7 +213,7 @@ def chebyshev_walk(primes: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     odd = arr[arr > 2]
     if odd.size == 0:
         raise ValueError("primes deve conter algum primo ímpar")
-    return odd, np.cumsum(np.where(odd % 4 == 3, 1, -1)).astype(np.int64)
+    return odd, np.cumsum(np.where(odd % 4 == 3, 1, -1), dtype=np.int64)
 
 
 def first_chebyshev_reversal(primes: np.ndarray) -> int | None:

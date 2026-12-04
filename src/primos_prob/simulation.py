@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from primos_prob._validation import require_int_in_range
+from primos_prob._sampling import prime_membership
+from primos_prob._validation import require_generator, require_int_in_range
 
 
 def simulate_prime_counts(
@@ -17,8 +18,8 @@ def simulate_prime_counts(
     """Simula contagens de números primos sorteados sem reposição via Monte Carlo.
 
     Pré-condições:
-        population (array-like): Conjunto total de números (espaço amostral).
-        primes (array-like): Conjunto de números primos pertencentes à população.
+        population (array-like): Vetor 1D de inteiros distintos (espaço amostral).
+        primes (array-like): Vetor 1D de inteiros distintos pertencentes à população.
         n_draws (int): Elementos sorteados por iteração (1 <= n_draws <= len(population)).
         n_sims (int): Número total de simulações (n_sims >= 1).
         rng (np.random.Generator): Gerador de números aleatórios do NumPy.
@@ -29,32 +30,21 @@ def simulate_prime_counts(
         primos sorteados naquela simulação.
 
     Invariantes:
-        Função pura quanto aos dados de entrada: não altera `population` nem `primes`.
+        Não altera os vetores. Avança apenas o gerador recebido.
 
     Erros:
         TypeError: Se `rng` não for `np.random.Generator`, ou se `n_draws` / `n_sims`
-            não forem inteiros.
+            ou elementos dos vetores não forem inteiros.
         ValueError: Se `1 <= n_draws <= len(population)` ou `n_sims >= 1` forem violados,
-            ou se algum elemento de `primes` não pertencer à `population`.
+            vetores forem inválidos ou algum primo não pertencer à população.
     """
-    if not isinstance(rng, np.random.Generator):
-        msg = f"'rng' deve ser numpy.random.Generator, recebido {type(rng).__name__}."
-        raise TypeError(msg)
+    require_generator(rng)
+    membership = prime_membership(population, primes)
+    n_draws = require_int_in_range(n_draws, "n_draws", min_value=1, max_value=membership.size)
+    n_sims = require_int_in_range(n_sims, "n_sims", min_value=1)
 
-    pop_arr = np.asarray(population)
-    primes_arr = np.asarray(primes)
-
-    n_draws_val = require_int_in_range(
-        n_draws, "n_draws", min_value=1, max_value=len(pop_arr)
-    )
-    n_sims_val = require_int_in_range(n_sims, "n_sims", min_value=1)
-
-    if not np.isin(primes_arr, pop_arr).all():
-        raise ValueError("Todos os elementos em 'primes' devem pertencer à 'population'.")
-
-    counts = np.empty(n_sims_val, dtype=np.int64)
-    for i in range(n_sims_val):
-        sample = rng.choice(pop_arr, size=n_draws_val, replace=False)
-        counts[i] = np.sum(np.isin(sample, primes_arr))
-
+    counts = np.empty(n_sims, dtype=np.int64)
+    for i in range(n_sims):
+        indices = rng.choice(membership.size, size=n_draws, replace=False)
+        counts[i] = np.count_nonzero(membership[indices])
     return counts

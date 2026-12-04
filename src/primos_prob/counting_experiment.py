@@ -2,15 +2,13 @@
 
 from __future__ import annotations
 
-import csv
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, NamedTuple
 
-import matplotlib.pyplot as plt
 import numpy as np
-import yaml
 
+from primos_prob._experiment_io import config_fields, read_yaml, save_figure, write_csv
 from primos_prob._validation import require_int_in_range
 from primos_prob.manifest import build_manifest, write_manifest
 from primos_prob.plotting_counting import plot_prime_counting
@@ -24,10 +22,16 @@ from primos_prob.prime_counting import (
     schoenfeld_bound,
 )
 
-_FIGURE_DPI = 150
 _TABLE_COLUMNS = (
-    "x", "pi", "density", "inverse_log", "x_over_log", "li",
-    "rel_err_x_over_log", "rel_err_li", "li_minus_pi",
+    "x",
+    "pi",
+    "density",
+    "inverse_log",
+    "x_over_log",
+    "li",
+    "rel_err_x_over_log",
+    "rel_err_li",
+    "li_minus_pi",
 )
 
 
@@ -43,8 +47,12 @@ class CountingConfig:
     n_points: int
 
     def __post_init__(self) -> None:
-        require_int_in_range(self.n_max, "n_max", min_value=SCHOENFELD_MIN_X, max_value=MAX_N)
-        require_int_in_range(self.n_points, "n_points", min_value=2)
+        n_max = require_int_in_range(
+            self.n_max, "n_max", min_value=SCHOENFELD_MIN_X, max_value=MAX_N
+        )
+        n_points = require_int_in_range(self.n_points, "n_points", min_value=2)
+        object.__setattr__(self, "n_max", n_max)
+        object.__setattr__(self, "n_points", n_points)
 
 
 class CountingResult(NamedTuple):
@@ -72,17 +80,8 @@ def load_counting_config(path: Path | str) -> CountingConfig:
         ValueError: YAML inválido, seção ou campo ausente, valor fora da faixa.
         TypeError: valor que não é inteiro.
     """
-    try:
-        data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
-    except yaml.YAMLError as error:
-        raise ValueError(f"configuração: YAML inválido ({error})") from error
-    if not isinstance(data, dict) or not isinstance(data.get("counting"), dict):
-        raise ValueError("configuração: seção 'counting' ausente ou inválida")
-    section = data["counting"]
-    for key in ("n_max", "n_points"):
-        if key not in section:
-            raise ValueError(f"configuração: campo 'counting.{key}' ausente")
-    return CountingConfig(n_max=section["n_max"], n_points=section["n_points"])
+    values = config_fields(read_yaml(path), "counting", ("n_max", "n_points"))
+    return CountingConfig(**values)
 
 
 def _checkpoints(n_max: int, n_points: int) -> np.ndarray:
@@ -91,16 +90,12 @@ def _checkpoints(n_max: int, n_points: int) -> np.ndarray:
 
 
 def _write_table(summary: CountingSummary, path: Path) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.writer(handle, lineterminator="\n")
-        writer.writerow(_TABLE_COLUMNS)
-        columns = [getattr(summary, name) for name in _TABLE_COLUMNS]
-        for row in zip(*columns, strict=True):
-            writer.writerow(
-                [int(value) if name in ("x", "pi") else f"{float(value):.10g}"
-                 for name, value in zip(_TABLE_COLUMNS, row, strict=True)]
-            )
+    columns = [getattr(summary, name) for name in _TABLE_COLUMNS]
+    rows = (
+        [int(value) if index < 2 else f"{float(value):.10g}" for index, value in enumerate(row)]
+        for row in zip(*columns, strict=True)
+    )
+    write_csv(path, _TABLE_COLUMNS, rows)
 
 
 def run_counting_experiment(
@@ -131,12 +126,8 @@ def run_counting_experiment(
     table_path = out / "tabela_contagem_primos.csv"
     _write_table(table, table_path)
     figure_path = out / "figures" / "contagem_primos.png"
-    figure_path.parent.mkdir(parents=True, exist_ok=True)
     fig, _ = plot_prime_counting(table)
-    try:
-        fig.savefig(figure_path, dpi=_FIGURE_DPI, facecolor="white")
-    finally:
-        plt.close(fig)
+    save_figure(fig, figure_path, facecolor="white")
 
     last = -1
     big = table.x >= SCHOENFELD_MIN_X
