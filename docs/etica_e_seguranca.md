@@ -17,12 +17,14 @@ ferramenta de desenvolvimento e não é componente da solução.
 ## Validação e verificação
 
 Código gerado por IA só entra depois de executado e verificado (testes, referência
-numérica, valores conhecidos e revisão do autor).
+numérica, valores conhecidos e revisão do autor). Os limites dessa verificação, incluindo os
+valores de referência que não foram conferidos em tabelas independentes, estão declarados em
+`docs/ai_usage.md`.
 
 ## Honestidade científica
 
 - Cada afirmação teórica é rotulada como teorema, conjectura, heurística ou observação
-  empírica, com fonte.
+  empírica, com a fonte clássica indicada (autor e ano), a ser conferida pelo leitor.
 - Conjecturas e modelos heurísticos são comparados com os dados, mas nunca apresentados
   como fatos. Discrepâncias são reportadas.
 - O projeto não propõe resultados novos de teoria dos números.
